@@ -1,0 +1,18 @@
+import { defineConfig } from 'vite';
+import { resolve } from 'path';
+
+export default defineConfig({
+  base: './',
+  build: {
+    rollupOptions: {
+      input: {
+        index: resolve(__dirname, 'index.html'),
+        menu: resolve(__dirname, 'menu.html'),
+        register: resolve(__dirname, 'register.html'),
+        sales: resolve(__dirname, 'sales.html'),
+        inventory: resolve(__dirname, 'inventory.html'),
+        about: resolve(__dirname, 'about.html')
+      }
+    }
+  }
+});

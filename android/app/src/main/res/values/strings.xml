@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">MR ITECH POS</string>
+    <string name="title_activity_main">MR ITECH POS</string>
+    <string name="package_name">com.davedupax.offlinepos</string>
+    <string name="custom_url_scheme">com.davedupax.offlinepos</string>
+</resources>

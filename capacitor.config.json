@@ -1,0 +1,6 @@
+{
+  "appId": "com.davedupax.offlinepos",
+  "appName": "MR ITECH POS",
+  "webDir": "dist",
+  "bundledWebRuntime": false
+}

@@ -1,0 +1,595 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR ITECH POS - Inventory</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ padding:25px 15px;
+ color:white;
+ background:
+ radial-gradient(circle at top left,#174c91,transparent 45%),
+ radial-gradient(circle at bottom right,#073b72,transparent 45%),
+ linear-gradient(135deg,#020817,#071b36,#031126);
+}
+
+.container{width:100%;max-width:1000px;margin:20px auto}
+
+.header{text-align:center;margin-bottom:25px}
+.logo{
+ width:70px;height:70px;margin-bottom:12px;
+ display:inline-grid;place-items:center;
+ border-radius:20px;background:#063d70;
+ border:1px solid #168bff;
+ box-shadow:0 0 22px #008cff66;
+ font-size:25px;font-weight:bold;
+}
+.header h1{font-size:26px;letter-spacing:2px}
+.header h1 span{color:#24aaff}
+.header p{margin-top:9px;font-size:12px;color:#8caacb;letter-spacing:1px}
+
+.inventory-box{
+ padding:25px;border-radius:22px;
+ background:rgba(12,31,58,.94);
+ border:1px solid rgba(80,170,255,.35);
+ box-shadow:0 0 35px #0077ff30,0 20px 50px #0007;
+}
+
+.top-section{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;flex-wrap:wrap;
+ margin-bottom:22px;
+}
+.top-section h2{font-size:21px;margin-bottom:8px}
+.top-section p{font-size:12px;color:#8caacb}
+
+.role-badge{
+ background:#063d70;color:#55c3ff;
+ border:1px solid #168bff;
+ padding:8px 13px;border-radius:20px;
+ font-size:11px;font-weight:bold;
+}
+
+.stats{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+ gap:13px;margin-bottom:22px;
+}
+.stat-card{
+ padding:18px;border-radius:12px;
+ background:#071b34;border:1px solid #315071;
+}
+.stat-card small{color:#8caacb;font-size:11px}
+.stat-card h3{font-size:22px;margin-top:9px;color:#42baff}
+.stat-card.value h3{color:#00d995}
+
+.toolbar{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+ margin-bottom:15px;
+}
+
+.search{
+ flex:1;min-width:180px;
+ padding:12px 14px;border-radius:9px;
+ border:1px solid #5b9ddc55;
+ outline:none;background:#031124;
+ color:white;font-size:14px;
+}
+.search::placeholder{color:#718ba8}
+.search:focus{border-color:#00aaff}
+
+.export-btn,.refresh-btn{
+ padding:11px 15px;border:0;border-radius:8px;
+ color:white;font-weight:bold;cursor:pointer;
+}
+.export-btn{background:#087b50;border:1px solid #109966}
+.refresh-btn{background:#0759a5;border:1px solid #168bff}
+
+.table-wrapper{
+ width:100%;overflow-x:auto;
+ border:1px solid #315071;border-radius:10px;
+}
+table{width:100%;border-collapse:collapse;min-width:650px}
+th,td{
+ padding:13px 11px;text-align:left;
+ border-bottom:1px solid #315071;font-size:13px;
+}
+th{background:#102b4b;color:#8fcaff}
+td{color:#e6f2ff}
+tbody tr:last-child td{border-bottom:0}
+
+.edit-btn,.delete-btn{
+ padding:8px 10px;border:0;border-radius:7px;
+ color:white;font-size:11px;font-weight:bold;
+ cursor:pointer;margin:2px;
+}
+.edit-btn{background:#0873c5}
+.delete-btn{background:#a52f48}
+
+.empty{
+ text-align:center;color:#829fbd;padding:25px;
+}
+
+.inventory-total-row td{
+ padding:17px 12px;
+ background:#00b47815;
+ border-top:2px solid #00b77a;
+ font-weight:800;
+}
+.inventory-total-label{
+ color:#aebbd0;text-align:right;font-size:12px;
+}
+.inventory-total-amount{
+ color:#00d995;font-size:17px;white-space:nowrap;
+}
+
+.back-btn{
+ display:block;margin-top:22px;padding:13px;
+ text-align:center;border-radius:10px;
+ color:#48baff;border:1px solid #00aaff55;
+ background:#008cff15;text-decoration:none;
+ font-size:13px;font-weight:bold;
+}
+
+.status{
+ margin-top:15px;padding:12px;
+ border-radius:8px;background:#061a30;
+ color:#9ecfff;font-size:12px;
+ overflow-wrap:anywhere;
+}
+
+footer{
+ margin-top:25px;text-align:center;
+ font-size:12px;color:#aebbd0;padding:15px;
+}
+
+@media(max-width:480px){
+ body{padding:12px}
+ .container{margin:12px auto}
+ .inventory-box{padding:19px 13px;border-radius:17px}
+ .header h1{font-size:23px}
+ .toolbar{align-items:stretch}
+ .search{width:100%;flex-basis:100%}
+ .export-btn,.refresh-btn{flex:1}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+ <div class="header">
+  <div class="logo">MR</div>
+  <h1>MR ITECH <span>INVENTORY</span></h1>
+  <p>PREMIUM PRODUCT MANAGEMENT SYSTEM</p>
+ </div>
+
+ <div class="inventory-box">
+
+  <div class="top-section">
+   <div>
+    <h2>📦 Inventory Management</h2>
+    <p>Manage your products, stocks and prices.</p>
+   </div>
+   <span class="role-badge">LOCAL INVENTORY</span>
+  </div>
+
+  <div class="stats">
+   <div class="stat-card">
+    <small>REGISTERED PRODUCTS</small>
+    <h3 id="productCount">0</h3>
+   </div>
+
+   <div class="stat-card">
+    <small>TOTAL STOCK QUANTITY</small>
+    <h3 id="stockCount">0</h3>
+   </div>
+
+   <div class="stat-card value">
+    <small>TOTAL INVENTORY VALUE</small>
+    <h3 id="inventoryValue">₱0.00</h3>
+   </div>
+  </div>
+
+  <div class="toolbar">
+   <input class="search" id="search"
+          placeholder="🔎 Search barcode or product...">
+
+   <button class="refresh-btn" id="refreshButton">
+    ↻ REFRESH
+   </button>
+
+   <button class="export-btn" id="exportButton">
+    ↓ EXPORT CSV
+   </button>
+  </div>
+
+  <div class="table-wrapper">
+   <table>
+    <thead>
+     <tr>
+      <th>BARCODE</th>
+      <th>PRODUCT</th>
+      <th>QTY</th>
+      <th>PRICE</th>
+      <th>STOCK VALUE</th>
+      <th>ACTIONS</th>
+     </tr>
+    </thead>
+
+    <tbody id="inventoryBody">
+     <tr><td colspan="6" class="empty">Loading inventory...</td></tr>
+    </tbody>
+
+    <tfoot>
+     <tr class="inventory-total-row">
+      <td colspan="4" class="inventory-total-label">
+       TOTAL INVENTORY VALUE:
+      </td>
+      <td colspan="2" class="inventory-total-amount" id="totalFooter">
+       ₱0.00
+      </td>
+     </tr>
+    </tfoot>
+   </table>
+  </div>
+
+  <div class="status" id="status">
+   Loading local inventory...
+  </div>
+
+  <a href="menu.html" class="back-btn">
+   ⬅ BACK TO DASHBOARD
+  </a>
+
+ </div>
+
+ <footer>
+  © 2026 MR ITECH POS. All Rights Reserved.<br>
+  Owned and Developed by the Owner
+ </footer>
+
+</div>
+
+<script>
+const DB_NAME = 'ddpos-v1';
+const STORE_NAME = 'products';
+const SALES_STORE = 'sales';
+
+let inventory = [];
+
+const peso = n =>
+ '₱' + Number(n || 0).toLocaleString('en-PH',{
+  minimumFractionDigits:2,
+  maximumFractionDigits:2
+ });
+
+function setStatus(message){
+ document.getElementById('status').textContent = message;
+}
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request = indexedDB.open(DB_NAME,2);
+
+  request.onupgradeneeded = ()=>{
+   const db = request.result;
+
+   if(!db.objectStoreNames.contains(STORE_NAME)){
+    const store = db.createObjectStore(
+     STORE_NAME,{keyPath:'barcode'}
+    );
+    store.createIndex('name','name');
+   }
+
+   if(!db.objectStoreNames.contains(SALES_STORE)){
+    const sales = db.createObjectStore(
+     SALES_STORE,{keyPath:'id',autoIncrement:true}
+    );
+    sales.createIndex('date','date');
+   }
+  };
+
+  request.onsuccess = ()=>resolve(request.result);
+  request.onerror = ()=>reject(request.error);
+ });
+}
+
+async function getAllProducts(){
+ const db = await openDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx = db.transaction(STORE_NAME,'readonly');
+  const request = tx.objectStore(STORE_NAME).getAll();
+
+  request.onsuccess = ()=>resolve(request.result || []);
+  request.onerror = ()=>reject(request.error);
+ });
+}
+
+async function updateProduct(oldBarcode,updated){
+ const db = await openDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx = db.transaction(STORE_NAME,'readwrite');
+  const store = tx.objectStore(STORE_NAME);
+
+  if(oldBarcode !== updated.barcode){
+   store.delete(oldBarcode);
+  }
+
+  store.put(updated);
+
+  tx.oncomplete = ()=>resolve();
+  tx.onerror = ()=>reject(tx.error);
+  tx.onabort = ()=>reject(tx.error);
+ });
+}
+
+async function deleteProduct(barcode){
+ const db = await openDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx = db.transaction(STORE_NAME,'readwrite');
+  tx.objectStore(STORE_NAME).delete(barcode);
+
+  tx.oncomplete = ()=>resolve();
+  tx.onerror = ()=>reject(tx.error);
+ });
+}
+
+function renderStats(products){
+ const count = products.length;
+
+ const stock = products.reduce(
+  (sum,p)=>sum + Number(p.qty || 0),0
+ );
+
+ const value = products.reduce(
+  (sum,p)=>sum +
+   Number(p.qty || 0) * Number(p.price || 0),0
+ );
+
+ document.getElementById('productCount').textContent = count;
+ document.getElementById('stockCount').textContent = stock;
+ document.getElementById('inventoryValue').textContent = peso(value);
+ document.getElementById('totalFooter').textContent = peso(value);
+}
+
+function renderInventory(products){
+ const tbody = document.getElementById('inventoryBody');
+ tbody.innerHTML = '';
+
+ if(products.length === 0){
+  const tr = document.createElement('tr');
+  const td = document.createElement('td');
+
+  td.colSpan = 6;
+  td.className = 'empty';
+  td.textContent = 'No products available.';
+
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+  return;
+ }
+
+ products.forEach(item=>{
+  const tr = document.createElement('tr');
+
+  const values = [
+   item.barcode || '',
+   item.name || '',
+   String(item.qty ?? 0),
+   peso(item.price),
+   peso(Number(item.qty || 0) * Number(item.price || 0))
+  ];
+
+  values.forEach((value,index)=>{
+   const td = document.createElement('td');
+   td.textContent = value;
+
+   if(index === 0) td.className = 'bcode';
+   if(index === 1) td.className = 'pname';
+
+   tr.appendChild(td);
+  });
+
+  const actions = document.createElement('td');
+
+  const edit = document.createElement('button');
+  edit.className = 'edit-btn';
+  edit.textContent = '✏️ Edit';
+
+  edit.addEventListener('click',()=>editProduct(item));
+
+  const del = document.createElement('button');
+  del.className = 'delete-btn';
+  del.textContent = '🗑️ Delete';
+
+  del.addEventListener('click',()=>removeProduct(item));
+
+  actions.append(edit,del);
+  tr.appendChild(actions);
+  tbody.appendChild(tr);
+ });
+}
+
+function filterInventory(){
+ const search = document.getElementById('search')
+  .value.trim().toLowerCase();
+
+ const filtered = inventory.filter(item=>
+  String(item.barcode || '').toLowerCase().includes(search) ||
+  String(item.name || '').toLowerCase().includes(search)
+ );
+
+ renderInventory(filtered);
+}
+
+async function loadInventory(){
+ try{
+  inventory = await getAllProducts();
+
+  renderStats(inventory);
+  filterInventory();
+
+  setStatus(
+   'Inventory loaded successfully. '+
+   inventory.length+' products found on this device.'
+  );
+
+ }catch(error){
+  setStatus('Unable to load inventory: '+error.message);
+ }
+}
+
+async function editProduct(item){
+ const newBarcode = prompt(
+  'Enter barcode:',item.barcode
+ );
+ if(newBarcode === null) return;
+
+ const newName = prompt(
+  'Enter product name:',item.name
+ );
+ if(newName === null) return;
+
+ const newQty = prompt(
+  'Enter quantity:',item.qty
+ );
+ if(newQty === null) return;
+
+ const newPrice = prompt(
+  'Enter price:',item.price
+ );
+ if(newPrice === null) return;
+
+ const barcode = newBarcode.trim();
+ const name = newName.trim();
+ const qty = Number(newQty);
+ const price = Number(newPrice);
+
+ if(!barcode || !name ||
+    !Number.isSafeInteger(qty) || qty < 0 ||
+    !Number.isFinite(price) || price < 0){
+  alert('Please enter valid product details.');
+  return;
+ }
+
+ try{
+  const existing = inventory.find(
+   p=>p.barcode === barcode && p.barcode !== item.barcode
+  );
+
+  if(existing){
+   alert('That barcode is already registered.');
+   return;
+  }
+
+  await updateProduct(item.barcode,{
+   ...item,
+   barcode,
+   name,
+   qty,
+   price
+  });
+
+  alert('Product updated successfully.');
+  await loadInventory();
+
+ }catch(error){
+  alert('Unable to update product: '+error.message);
+ }
+}
+
+async function removeProduct(item){
+ if(!confirm('Delete '+item.name+' from inventory?')) return;
+
+ try{
+  await deleteProduct(item.barcode);
+
+  alert('Product deleted successfully.');
+  await loadInventory();
+
+ }catch(error){
+  alert('Unable to delete product: '+error.message);
+ }
+}
+
+function csvCell(value){
+ return '"'+String(value ?? '').replaceAll('"','""')+'"';
+}
+
+function exportCSV(){
+ if(!inventory.length){
+  alert('No inventory products available to export.');
+  return;
+ }
+
+ const rows = [
+  ['Barcode','Product','Quantity','Price','Stock Value']
+ ];
+
+ inventory.forEach(item=>{
+  rows.push([
+   item.barcode,
+   item.name,
+   item.qty,
+   item.price,
+   Number(item.qty || 0) * Number(item.price || 0)
+  ]);
+ });
+
+ const total = inventory.reduce(
+  (sum,item)=>sum +
+   Number(item.qty || 0) * Number(item.price || 0),0
+ );
+
+ rows.push(['','','','TOTAL INVENTORY VALUE',total]);
+
+ const csv = '\uFEFF' +
+  rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
+
+ const blob = new Blob([csv],{
+  type:'text/csv;charset=utf-8;'
+ });
+
+ const url = URL.createObjectURL(blob);
+ const link = document.createElement('a');
+
+ link.href = url;
+ link.download =
+  'MR_ITECH_Inventory_'+
+  new Date().toISOString().slice(0,10)+'.csv';
+
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+
+ URL.revokeObjectURL(url);
+
+ setStatus('Inventory CSV export created.');
+}
+
+document.getElementById('search')
+ .addEventListener('input',filterInventory);
+
+document.getElementById('refreshButton')
+ .addEventListener('click',loadInventory);
+
+document.getElementById('exportButton')
+ .addEventListener('click',exportCSV);
+
+loadInventory();
+</script>
+
+</body>
+</html>

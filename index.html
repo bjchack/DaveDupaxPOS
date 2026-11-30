@@ -1,0 +1,146 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b1220">
+<title>MR ITECH POS</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ min-height:100vh;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ background:radial-gradient(circle at top,#18365d,#0b1220 65%);
+ color:#f1f5f9;
+ font-family:Arial,sans-serif;
+}
+.container{width:100%;max-width:430px}
+.brand{text-align:center;margin-bottom:28px}
+.logo{
+ width:75px;height:75px;margin:auto auto 16px;
+ display:grid;place-items:center;
+ border-radius:22px;
+ background:linear-gradient(135deg,#38bdf8,#2563eb);
+ font-size:30px;font-weight:900;
+ box-shadow:0 10px 35px #2563eb55;
+}
+h1{font-size:27px;margin:0;letter-spacing:1px}
+.subtitle{color:#94a3b8;font-size:12px;letter-spacing:3px;margin-top:9px}
+.card{
+ background:#142238;
+ border:1px solid #29415f;
+ border-radius:20px;
+ padding:25px;
+ box-shadow:0 20px 60px #0006;
+}
+.section-title{font-size:19px;font-weight:bold;margin-bottom:7px}
+.description{font-size:13px;color:#94a3b8;line-height:1.6;margin-bottom:23px}
+label{display:block;font-size:12px;color:#cbd5e1;margin-bottom:9px}
+.device{
+ display:flex;gap:8px;align-items:center;
+ background:#0b1729;border:1px solid #304763;
+ border-radius:11px;padding:12px;margin-bottom:22px;
+}
+.device-code{flex:1;min-width:0;overflow-wrap:anywhere;color:#60a5fa;font-weight:bold;font-size:13px}
+.copy{
+ background:#243b59;color:#dbeafe;border:0;
+ padding:10px;border-radius:8px;font-weight:bold;
+}
+input{
+ width:100%;padding:15px;
+ background:#0b1729;border:1px solid #304763;
+ border-radius:11px;color:white;font-size:14px;
+ outline:none;margin-bottom:18px;
+}
+input:focus{border-color:#3b82f6}
+.activate{
+ width:100%;padding:15px;border:0;border-radius:11px;
+ background:linear-gradient(100deg,#2563eb,#0ea5e9);
+ color:white;font-weight:bold;font-size:14px;
+ letter-spacing:1px;
+}
+.status{text-align:center;min-height:20px;font-size:12px;margin-top:14px;color:#94a3b8}
+.footer{text-align:center;margin-top:25px;color:#71839a;font-size:11px;line-height:1.8}
+.footer strong{color:#a8bad0}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+ <div class="brand">
+  <div class="logo">MR</div>
+  <h1>MR ITECH POS</h1>
+  <div class="subtitle">LICENSE ACTIVATION</div>
+ </div>
+
+ <div class="card">
+  <div class="section-title">Activate Your POS</div>
+  <div class="description">
+   Enter your device license key to unlock your point-of-sale system.
+  </div>
+
+  <label>YOUR DEVICE ID</label>
+  <div class="device">
+   <div class="device-code" id="deviceId">GENERATING...</div>
+   <button class="copy" onclick="copyID()">COPY</button>
+  </div>
+
+  <label>LICENSE KEY</label>
+  <input id="licenseKey" type="text"
+   placeholder="Enter your license key"
+   autocomplete="off">
+
+  <button class="activate" onclick="activatePOS()">
+   ACTIVATE POS
+  </button>
+
+  <div class="status" id="status">
+   Waiting for license activation...
+  </div>
+ </div>
+
+ <div class="footer">
+  © 2026 <strong>MR ITECH POS</strong>. All Rights Reserved.<br>
+  Owned and Developed by the Owner
+ </div>
+
+</div>
+
+<script>
+function getDeviceID(){
+ let id=localStorage.getItem("mritech-device-id");
+
+ if(!id){
+  const random=()=>Math.random().toString(36).substring(2,6).toUpperCase();
+  id="MRPOS-"+random()+"-"+random()+"-"+random();
+  localStorage.setItem("mritech-device-id",id);
+ }
+
+ return id;
+}
+
+document.getElementById("deviceId").textContent=getDeviceID();
+
+function copyID(){
+ const id=getDeviceID();
+ navigator.clipboard.writeText(id).then(()=>{
+  document.getElementById("status").textContent="Device ID copied!";
+ }).catch(()=>{
+  document.getElementById("status").textContent="Please copy the Device ID manually.";
+ });
+}
+
+function activatePOS(){
+ document.getElementById("status").textContent=
+ "License verification is not connected yet.";
+}
+</script>
+</body>
+</html>

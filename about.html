@@ -1,0 +1,296 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About MR ITECH POS</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    padding: 25px 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background:
+        radial-gradient(circle at top, #17345c, transparent 45%),
+        #080f1d;
+    color: #edf4ff;
+    font-family: Arial, sans-serif;
+}
+
+.about-wrapper {
+    width: 100%;
+    max-width: 650px;
+}
+
+.about-card {
+    padding: 28px 22px;
+    background: linear-gradient(145deg, #14243b, #0d1728);
+    border: 1px solid #29496e;
+    border-radius: 22px;
+    box-shadow: 0 0 30px rgba(0, 140, 255, .16);
+}
+
+.top-label {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 9px;
+    color: #54c7ff;
+    font-weight: bold;
+    letter-spacing: 2px;
+    font-size: 13px;
+}
+
+.status-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #21e6a1;
+    box-shadow: 0 0 10px #21e6a1;
+}
+
+.logo-area {
+    text-align: center;
+    margin: 25px 0 15px;
+}
+
+.system-logo {
+    width: 95px;
+    height: 95px;
+    object-fit: contain;
+    border-radius: 20px;
+    border: 1px solid #315a85;
+    background: #101e32;
+    padding: 8px;
+}
+
+h1 {
+    text-align: center;
+    font-size: 27px;
+    margin: 12px 0 5px;
+}
+
+.subtitle {
+    text-align: center;
+    color: #8da9c8;
+    font-size: 14px;
+    margin-bottom: 30px;
+}
+
+.owner-section {
+    text-align: center;
+    padding: 22px 15px;
+    background: rgba(32, 67, 105, .25);
+    border: 1px solid #29496e;
+    border-radius: 17px;
+}
+
+.owner-image-wrapper {
+    margin-bottom: 13px;
+}
+
+.owner-image {
+    width: 105px;
+    height: 105px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #36baff;
+    box-shadow: 0 0 18px rgba(54, 186, 255, .35);
+}
+
+.owner-section h2 {
+    margin: 8px 0;
+    font-size: 21px;
+}
+
+.owner-label {
+    color: #54c7ff;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 1.5px;
+}
+
+.owner-line {
+    width: 65px;
+    height: 2px;
+    margin: 16px auto;
+    background: #36baff;
+}
+
+.owner-description {
+    color: #a9bdd5;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.about-content {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 13px;
+    margin-top: 22px;
+}
+
+.info-box {
+    padding: 18px;
+    background: #111f33;
+    border: 1px solid #263f5e;
+    border-radius: 14px;
+}
+
+.info-icon {
+    font-size: 25px;
+    margin-bottom: 8px;
+}
+
+.info-box h3 {
+    margin: 5px 0 9px;
+    color: #54c7ff;
+    font-size: 16px;
+}
+
+.info-box p {
+    color: #a9bdd5;
+    font-size: 13px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.back-button {
+    display: block;
+    text-align: center;
+    margin-top: 25px;
+    padding: 14px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: bold;
+    color: white;
+    background: linear-gradient(135deg, #0879d9, #0754a5);
+    box-shadow: 0 0 15px rgba(0, 140, 255, .2);
+}
+
+.version {
+    text-align: center;
+    color: #7189a6;
+    font-size: 11px;
+    margin-top: 22px;
+    letter-spacing: 1px;
+}
+
+.footer {
+    text-align: center;
+    color: #7189a6;
+    font-size: 11px;
+    line-height: 1.7;
+    margin-top: 20px;
+}
+
+@media (min-width: 600px) {
+    .about-content {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .info-box:first-child {
+        grid-column: span 2;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="about-wrapper">
+<div class="about-card">
+
+    <div class="top-label">
+        <span class="status-dot"></span>
+        MR ITECH POS SYSTEM
+    </div>
+
+    <div class="logo-area">
+        <img src="assets/mritech.png"
+             alt="MR ITECH Logo"
+             class="system-logo">
+    </div>
+
+    <h1>About Our System</h1>
+    <p class="subtitle">Smart Offline Business Management Solution</p>
+
+    <div class="owner-section">
+
+        <div class="owner-image-wrapper">
+            <img src="assets/owner.png"
+                 alt="System Owner"
+                 class="owner-image">
+        </div>
+
+        <h2>OWNER NAME</h2>
+        <span class="owner-label">SYSTEM OWNER & DEVELOPER</span>
+
+        <div class="owner-line"></div>
+
+        <p class="owner-description">
+            Proud owner and developer of the MR ITECH POS System.
+        </p>
+
+    </div>
+
+    <div class="about-content">
+
+        <div class="info-box">
+            <div class="info-icon">📱</div>
+            <h3>POS System Info</h3>
+            <p>
+                Welcome to MR ITECH POS — an offline point-of-sale
+                application designed for product registration,
+                barcode scanning, inventory monitoring, and sales tracking.
+            </p>
+        </div>
+
+        <div class="info-box">
+            <div class="info-icon">⚡</div>
+            <h3>Our Features</h3>
+            <p>
+                Manage products, monitor available stocks,
+                process sales, and organize business records
+                using a simple and user-friendly interface.
+            </p>
+        </div>
+
+        <div class="info-box">
+            <div class="info-icon">💻</div>
+            <h3>Our Technology</h3>
+            <p>
+                Built with HTML, CSS, JavaScript, IndexedDB,
+                and Capacitor technology for offline
+                mobile POS operations.
+            </p>
+        </div>
+
+    </div>
+
+    <a href="menu.html" class="back-button">
+        ← Back to Menu
+    </a>
+
+    <div class="version">
+        MR ITECH POS SYSTEM • VERSION 1.0
+    </div>
+
+    <div class="footer">
+        © 2026 MR ITECH POS. All Rights Reserved.<br>
+        Owned and Developed by the Owner
+    </div>
+
+</div>
+</div>
+
+</body>
+</html>

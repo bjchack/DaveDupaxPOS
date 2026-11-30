@@ -1,0 +1,355 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR ITECH POS - Register Product</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+
+body{
+ min-height:100vh;
+ font-family:Arial,sans-serif;
+ padding:25px 15px;
+ color:white;
+ background:
+ radial-gradient(circle at top left,#174c91,transparent 45%),
+ radial-gradient(circle at bottom right,#073b72,transparent 45%),
+ linear-gradient(135deg,#020817,#071b36,#031126);
+}
+
+.container{width:100%;max-width:520px;margin:20px auto}
+
+.header{text-align:center;margin-bottom:25px}
+.logo{
+ width:70px;height:70px;margin-bottom:12px;
+ display:inline-grid;place-items:center;
+ border-radius:20px;background:#063d70;
+ border:1px solid #168bff;
+ box-shadow:0 0 22px #008cff66;
+ font-size:25px;font-weight:bold;
+}
+.header h1{font-size:26px;letter-spacing:2px}
+.header h1 span{color:#24aaff}
+.header p{margin-top:9px;font-size:12px;color:#8caacb;letter-spacing:1px}
+
+.box{
+ padding:30px;border-radius:22px;
+ background:rgba(12,31,58,.94);
+ border:1px solid rgba(80,170,255,.35);
+ box-shadow:0 0 35px #0077ff30,0 20px 50px #0007;
+}
+
+.box h2{font-size:21px;margin-bottom:8px}
+.description{color:#8caacb;font-size:12px;margin-bottom:25px}
+
+.field{margin-bottom:17px}
+.field label{
+ display:block;color:#a9c9e9;font-size:13px;
+ font-weight:bold;margin-bottom:8px;
+}
+input{
+ width:100%;padding:15px;border-radius:10px;
+ border:1px solid #5b9ddc55;outline:none;
+ background:#031124;color:white;font-size:15px;
+}
+input::placeholder{color:#718ba8}
+input:focus{border-color:#00aaff;box-shadow:0 0 12px #00aaff40}
+
+button{
+ width:100%;padding:15px;border:0;border-radius:10px;
+ color:white;font-size:15px;font-weight:bold;cursor:pointer;
+}
+button:disabled{opacity:.6;cursor:not-allowed}
+
+.scan-btn{
+ background:linear-gradient(135deg,#008cff,#0055cc);
+ margin-bottom:22px;
+}
+.save-btn{
+ margin-top:8px;
+ background:linear-gradient(135deg,#00b98b,#00865f);
+}
+.back-btn{
+ display:block;margin-top:22px;padding:13px;
+ text-align:center;border-radius:10px;
+ color:#48baff;border:1px solid #00aaff55;
+ background:#008cff15;text-decoration:none;
+ font-size:13px;font-weight:bold;
+}
+.status{
+ margin:12px 0;padding:12px;border-radius:8px;
+ background:#061a30;color:#9ecfff;
+ font-size:12px;overflow-wrap:anywhere;
+}
+footer{
+ margin-top:25px;text-align:center;
+ font-size:12px;color:#aebbd0;padding:15px;
+}
+
+body.barcode-scanner-active{
+ visibility:hidden;
+ background:transparent;
+}
+
+@media(max-width:480px){
+ body{padding:12px}
+ .container{margin:12px auto}
+ .box{padding:23px 18px;border-radius:17px}
+ .header h1{font-size:23px}
+ input{padding:14px;font-size:14px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+ <div class="header">
+  <div class="logo">MR</div>
+  <h1>MR ITECH <span>REGISTER</span></h1>
+  <p>PREMIUM PRODUCT MANAGEMENT SYSTEM</p>
+ </div>
+
+ <div class="box">
+  <h2>📦 Add New Product</h2>
+  <p class="description">
+   Enter product details or scan a QR code / barcode.
+  </p>
+
+  <div class="field">
+   <label>BARCODE / QR CODE</label>
+   <input id="barcode" placeholder="Scan or Enter Barcode">
+  </div>
+
+  <button type="button" class="scan-btn" id="scanButton">
+   📷 SCAN QR / BARCODE
+  </button>
+
+  <div class="field">
+   <label>PRODUCT NAME</label>
+   <input id="product" placeholder="Enter Product Name">
+  </div>
+
+  <div class="field">
+   <label>QUANTITY</label>
+   <input id="qty" type="number" min="0" step="1"
+          placeholder="Enter Quantity">
+  </div>
+
+  <div class="field">
+   <label>PRICE (₱)</label>
+   <input id="price" type="number" min="0" step="0.01"
+          placeholder="Enter Product Price">
+  </div>
+
+  <div class="status" id="status">
+   Ready. You can scan or enter a barcode manually.
+  </div>
+
+  <button type="button" class="save-btn" id="saveButton">
+   💾 SAVE PRODUCT
+  </button>
+
+  <a href="menu.html" class="back-btn">
+   ⬅ BACK TO DASHBOARD
+  </a>
+ </div>
+
+ <footer>
+  © 2026 MR ITECH POS. All Rights Reserved.<br>
+  Owned and Developed by the Owner
+ </footer>
+</div>
+
+<script type="module">
+import {
+ BarcodeScanner,
+ BarcodeFormat
+} from '@capacitor-mlkit/barcode-scanning';
+
+const DB_NAME = 'ddpos-v1';
+const STORE_NAME = 'products';
+
+const barcodeInput = document.getElementById('barcode');
+const productInput = document.getElementById('product');
+const qtyInput = document.getElementById('qty');
+const priceInput = document.getElementById('price');
+const statusBox = document.getElementById('status');
+const scanButton = document.getElementById('scanButton');
+const saveButton = document.getElementById('saveButton');
+
+function setStatus(message){
+ statusBox.textContent = message;
+}
+
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const request = indexedDB.open(DB_NAME,1);
+
+  request.onupgradeneeded = ()=>{
+   const database = request.result;
+
+   if(!database.objectStoreNames.contains(STORE_NAME)){
+    const store = database.createObjectStore(
+     STORE_NAME,{keyPath:'barcode'}
+    );
+    store.createIndex('name','name');
+   }
+  };
+
+  request.onsuccess = ()=>resolve(request.result);
+  request.onerror = ()=>reject(request.error);
+ });
+}
+
+async function getProduct(code){
+ const database = await openDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx = database.transaction(STORE_NAME,'readonly');
+  const request = tx.objectStore(STORE_NAME).get(code);
+
+  request.onsuccess = ()=>resolve(request.result);
+  request.onerror = ()=>reject(request.error);
+ });
+}
+
+async function saveToDB(product){
+ const database = await openDB();
+
+ return new Promise((resolve,reject)=>{
+  const tx = database.transaction(STORE_NAME,'readwrite');
+  tx.objectStore(STORE_NAME).put(product);
+
+  tx.oncomplete = ()=>resolve();
+  tx.onerror = ()=>reject(tx.error);
+  tx.onabort = ()=>reject(tx.error);
+ });
+
+}
+
+scanButton.addEventListener('click',async()=>{
+ scanButton.disabled = true;
+ setStatus('Opening camera...');
+
+ let listener;
+
+ try{
+  const permission = await BarcodeScanner.requestPermissions();
+
+  if(permission.camera !== 'granted'){
+   throw new Error('Camera permission was not granted.');
+  }
+
+  document.body.classList.add('barcode-scanner-active');
+
+  listener = await BarcodeScanner.addListener(
+   'barcodeScanned',
+   async result=>{
+    const value = result.barcode.rawValue;
+
+    await listener.remove();
+    await BarcodeScanner.stopScan();
+
+    document.body.classList.remove('barcode-scanner-active');
+
+    if(value){
+     barcodeInput.value = value;
+     setStatus('Code scanned successfully.');
+    }
+
+    scanButton.disabled = false;
+   }
+  );
+
+  await BarcodeScanner.startScan({
+   formats:[
+    BarcodeFormat.QrCode,
+    BarcodeFormat.Ean13,
+    BarcodeFormat.Ean8,
+    BarcodeFormat.UpcA,
+    BarcodeFormat.UpcE,
+    BarcodeFormat.Code128,
+    BarcodeFormat.Code39,
+    BarcodeFormat.DataMatrix
+   ]
+  });
+
+  setStatus('Point the camera at a QR code or barcode.');
+
+ }catch(error){
+  document.body.classList.remove('barcode-scanner-active');
+
+  if(listener){
+   try{await listener.remove()}catch(e){}
+  }
+
+  try{await BarcodeScanner.stopScan()}catch(e){}
+
+  scanButton.disabled = false;
+  setStatus('Scanner error: '+error.message);
+ }
+});
+
+saveButton.addEventListener('click',async()=>{
+ const barcode = barcodeInput.value.trim();
+ const name = productInput.value.trim();
+ const qtyText = qtyInput.value;
+ const priceText = priceInput.value;
+
+ if(!barcode || !name || qtyText === '' || priceText === ''){
+  alert('Please complete all product fields.');
+  return;
+ }
+
+ const qty = Number(qtyText);
+ const price = Number(priceText);
+
+ if(!Number.isSafeInteger(qty) || qty < 0 ||
+    !Number.isFinite(price) || price < 0){
+  alert('Please enter valid quantity and price.');
+  return;
+ }
+
+ saveButton.disabled = true;
+ saveButton.textContent = '⏳ SAVING PRODUCT...';
+
+ try{
+  const existing = await getProduct(barcode);
+
+  if(existing && !confirm(
+   'This barcode already exists. Replace its product details?'
+  )){
+   return;
+  }
+
+  await saveToDB({
+   barcode,
+   name,
+   qty,
+   price,
+   photo: existing?.photo || ''
+  });
+
+  alert('Product saved successfully!');
+
+  barcodeInput.value = '';
+  productInput.value = '';
+  qtyInput.value = '';
+  priceInput.value = '';
+
+  setStatus('Product saved locally on this device.');
+
+ }catch(error){
+  alert('Unable to save product: '+error.message);
+ }finally{
+  saveButton.disabled = false;
+  saveButton.textContent = '💾 SAVE PRODUCT';
+ }
+});
+</script>
+</body>
+</html>

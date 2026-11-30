@@ -1,0 +1,50 @@
+
+name: Dave Dupax POS Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'DaveDupaxPOS-Cloud.zip'
+      - '.github/workflows/android.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Extract POS project
+        run: unzip -q DaveDupaxPOS-Cloud.zip
+
+      - name: Build web assets and sync Android
+        run: |
+          cd DaveDupaxPOS
+          npm install
+          npm run build
+          npx cap sync android
+
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+        working-directory: DaveDupaxPOS/android
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: DaveDupaxPOS-APK
+          path: DaveDupaxPOS/android/app/build/outputs/apk/debug/app-debug.apk

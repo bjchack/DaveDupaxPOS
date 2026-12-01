@@ -1,27 +1,22 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020817">
 <title>MR ITECH POS - Sales</title>
 
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-
 body{
- min-height:100vh;
- font-family:Arial,sans-serif;
- padding:25px 15px;
- color:white;
+ min-height:100vh;font-family:Arial,sans-serif;
+ padding:25px 15px;color:white;
  background:
  radial-gradient(circle at top left,#174c91,transparent 45%),
  radial-gradient(circle at bottom right,#073b72,transparent 45%),
  linear-gradient(135deg,#020817,#071b36,#031126);
 }
-
 .container{width:100%;max-width:850px;margin:20px auto}
-
 .header{text-align:center;margin-bottom:25px}
 .logo{
  width:70px;height:70px;margin-bottom:12px;
@@ -34,36 +29,27 @@ body{
 .header h1{font-size:26px;letter-spacing:2px}
 .header h1 span{color:#24aaff}
 .header p{margin-top:9px;font-size:12px;color:#8caacb;letter-spacing:1px}
-
 .sales-box{
- padding:25px;
- border-radius:22px;
+ padding:25px;border-radius:22px;
  background:rgba(12,31,58,.94);
  border:1px solid rgba(80,170,255,.35);
  box-shadow:0 0 35px #0077ff30,0 20px 50px #0007;
 }
-
 .back-btn,.scan-btn,.add-btn,.paid-btn,.delete-btn{
- border:0;border-radius:10px;color:white;
- font-weight:bold;cursor:pointer;
+ border:0;border-radius:10px;color:white;font-weight:bold;cursor:pointer;
 }
-
 .back-btn{
- display:block;width:100%;padding:13px;
- color:#48baff;border:1px solid #00aaff55;
- background:#008cff15;text-align:center;
- text-decoration:none;font-size:13px;
- margin-bottom:25px;
+ display:block;width:100%;padding:13px;color:#48baff;
+ border:1px solid #00aaff55;background:#008cff15;
+ text-align:center;text-decoration:none;font-size:13px;margin-bottom:25px;
 }
-
 .section-title{margin-bottom:22px}
 .section-title h2{font-size:21px;margin-bottom:8px}
 .section-title p{font-size:12px;color:#8caacb}
-
 .field{margin-bottom:17px}
 .field label{
- display:block;color:#a9c9e9;
- font-size:13px;font-weight:bold;margin-bottom:8px;
+ display:block;color:#a9c9e9;font-size:13px;
+ font-weight:bold;margin-bottom:8px;
 }
 input{
  width:100%;padding:15px;border-radius:10px;
@@ -73,7 +59,6 @@ input{
 input::placeholder{color:#718ba8}
 input:focus{border-color:#00aaff;box-shadow:0 0 12px #00aaff40}
 input[readonly]{opacity:.85}
-
 .scan-btn{
  width:100%;padding:15px;margin-bottom:20px;
  background:linear-gradient(135deg,#008cff,#0055cc);
@@ -82,84 +67,47 @@ input[readonly]{opacity:.85}
  width:100%;padding:15px;margin-top:3px;
  background:linear-gradient(135deg,#00aaff,#0066cc);
 }
-
-#scanner{
- display:none;width:100%;margin:0 0 20px;
- border:2px solid #00aaff;border-radius:12px;
- overflow:hidden;background:#000;
-}
-
+button:disabled{opacity:.55;cursor:not-allowed}
 .status{
  margin:15px 0;padding:12px;border-radius:8px;
  background:#061a30;color:#9ecfff;
  font-size:12px;overflow-wrap:anywhere;
 }
-
-.cart-section{
- margin-top:30px;padding-top:23px;
- border-top:1px solid #315071;
-}
-
+.cart-section{margin-top:30px;padding-top:23px;border-top:1px solid #315071}
 .cart-heading{
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;flex-wrap:wrap;
- margin-bottom:17px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;flex-wrap:wrap;margin-bottom:17px;
 }
 .cart-heading h3{font-size:18px}
 .cart-label{
- font-size:10px;color:#48baff;
- border:1px solid #008cff66;
+ font-size:10px;color:#48baff;border:1px solid #008cff66;
  padding:7px 10px;border-radius:20px;
 }
-
 .table-wrapper{
- width:100%;overflow-x:auto;
- border:1px solid #315071;border-radius:10px;
+ width:100%;overflow-x:auto;border:1px solid #315071;border-radius:10px;
 }
-
 table{width:100%;border-collapse:collapse;min-width:580px}
-th,td{
- padding:13px 10px;text-align:left;
- border-bottom:1px solid #315071;
- font-size:13px;
-}
+th,td{padding:13px 10px;text-align:left;border-bottom:1px solid #315071;font-size:13px}
 th{background:#102b4b;color:#8fcaff}
 td{color:#e6f2ff}
 tbody tr:last-child td{border-bottom:0}
-
-.delete-btn{
- padding:8px 10px;background:#a52f48;
-}
-
-.empty{
- text-align:center;color:#829fbd;
- padding:22px;
-}
-
+.delete-btn{padding:8px 10px;background:#a52f48}
+.empty{text-align:center;color:#829fbd;padding:22px}
 .total{
- display:flex;justify-content:space-between;
- align-items:center;gap:10px;
- margin:20px 0;padding:18px;
- border-radius:12px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:10px;margin:20px 0;padding:18px;border-radius:12px;
  background:#061a30;border:1px solid #315071;
 }
 .total span{font-size:12px;color:#8caacb;font-weight:bold}
 .total strong{font-size:22px;color:#25c9a0}
-
 .paid-btn{
  width:100%;padding:16px;
  background:linear-gradient(135deg,#00b98b,#00865f);
  box-shadow:0 5px 20px #00b98b30;
 }
-
-footer{
- margin-top:25px;text-align:center;
- font-size:12px;color:#aebbd0;padding:15px;
-}
-
+footer{margin-top:25px;text-align:center;font-size:12px;color:#aebbd0;padding:15px}
 @media(max-width:480px){
- body{padding:12px}
- .container{margin:12px auto}
+ body{padding:12px}.container{margin:12px auto}
  .sales-box{padding:19px 14px;border-radius:17px}
  .header h1{font-size:23px}
  input{padding:14px;font-size:14px}
@@ -170,7 +118,6 @@ footer{
 
 <body>
 <div class="container">
-
  <div class="header">
   <div class="logo">MR</div>
   <h1>MR ITECH <span>SALES</span></h1>
@@ -178,10 +125,7 @@ footer{
  </div>
 
  <div class="sales-box">
-
-  <a href="menu.html" class="back-btn">
-   ⬅ BACK TO DASHBOARD
-  </a>
+  <a href="menu.html" class="back-btn">⬅ BACK TO DASHBOARD</a>
 
   <div class="section-title">
    <h2>🛒 Sales Terminal</h2>
@@ -190,47 +134,33 @@ footer{
 
   <div class="field">
    <label>BARCODE / QR CODE</label>
-   <input id="barcode" placeholder="Scan or Enter Barcode"
-          autocomplete="off">
+   <input id="barcode" placeholder="Scan or Enter Barcode" autocomplete="off">
   </div>
 
-  <button class="scan-btn" id="scanButton">
-   📷 SCAN QR / BARCODE
-  </button>
-
-  <div id="scanner"></div>
+  <button class="scan-btn" id="scanButton">📷 SCAN QR / BARCODE</button>
 
   <div class="field">
    <label>PRODUCT NAME</label>
    <input id="productName" placeholder="Product name" readonly>
   </div>
-
   <div class="field">
    <label>AVAILABLE STOCK</label>
    <input id="stock" placeholder="Available quantity" readonly>
   </div>
-
   <div class="field">
    <label>PRICE (₱)</label>
    <input id="price" placeholder="Product price" readonly>
   </div>
-
   <div class="field">
    <label>QUANTITY</label>
-   <input id="qty" type="number" min="1" step="1"
-          placeholder="Enter Quantity">
+   <input id="qty" type="number" min="1" step="1" placeholder="Enter Quantity">
   </div>
 
-  <button class="add-btn" id="addButton">
-   ➕ ADD TO CART
-  </button>
+  <button class="add-btn" id="addButton">➕ ADD TO CART</button>
 
-  <div class="status" id="status">
-   Ready. Scan or enter a registered barcode.
-  </div>
+  <div class="status" id="status">Ready. Scan or enter a registered barcode.</div>
 
   <div class="cart-section">
-
    <div class="cart-heading">
     <h3>🛍️ Shopping Cart</h3>
     <span class="cart-label">CURRENT ORDER</span>
@@ -240,11 +170,8 @@ footer{
     <table id="cart">
      <thead>
       <tr>
-       <th>Product</th>
-       <th>Qty</th>
-       <th>Price</th>
-       <th>Total</th>
-       <th>Action</th>
+       <th>Product</th><th>Qty</th><th>Price</th>
+       <th>Total</th><th>Action</th>
       </tr>
      </thead>
      <tbody>
@@ -258,10 +185,7 @@ footer{
     <strong>₱<span id="grand-total">0.00</span></strong>
    </div>
 
-   <button class="paid-btn" id="checkoutButton">
-    ✅ PAID / CHECKOUT
-   </button>
-
+   <button class="paid-btn" id="checkoutButton">✅ PAID / CHECKOUT</button>
   </div>
  </div>
 
@@ -269,7 +193,6 @@ footer{
   © 2026 MR ITECH POS. All Rights Reserved.<br>
   Owned and Developed by the Owner
  </footer>
-
 </div>
 
 <script type="module">
@@ -278,272 +201,214 @@ import {
  BarcodeFormat
 } from '@capacitor-mlkit/barcode-scanning';
 
-const DB_NAME = 'ddpos-v1';
-const STORE_NAME = 'products';
-const SALES_STORE = 'sales';
+const DB_NAME='ddpos-v1';
+const STORE_NAME='products';
+const SALES_STORE='sales';
 
-let cart = [];
-let scannerListener = null;
+let cart=[];
+let scannerListener=null;
 
-const barcodeInput = document.getElementById('barcode');
-const nameInput = document.getElementById('productName');
-const stockInput = document.getElementById('stock');
-const priceInput = document.getElementById('price');
-const qtyInput = document.getElementById('qty');
-const statusBox = document.getElementById('status');
+const barcodeInput=document.getElementById('barcode');
+const nameInput=document.getElementById('productName');
+const stockInput=document.getElementById('stock');
+const priceInput=document.getElementById('price');
+const qtyInput=document.getElementById('qty');
+const statusBox=document.getElementById('status');
 
-const peso = n => '₱' + Number(n || 0).toFixed(2);
-
-function setStatus(message){
- statusBox.textContent = message;
-}
+const peso=n=>'₱'+Number(n||0).toFixed(2);
+function setStatus(message){statusBox.textContent=message}
 
 function openDB(){
  return new Promise((resolve,reject)=>{
-  const request = indexedDB.open(DB_NAME,2);
+  const request=indexedDB.open(DB_NAME,2);
 
-  request.onupgradeneeded = ()=>{
-   const db = request.result;
-
+  request.onupgradeneeded=()=>{
+   const db=request.result;
    if(!db.objectStoreNames.contains(STORE_NAME)){
-    const store = db.createObjectStore(
-     STORE_NAME,{keyPath:'barcode'}
-    );
+    const store=db.createObjectStore(STORE_NAME,{keyPath:'barcode'});
     store.createIndex('name','name');
    }
-
    if(!db.objectStoreNames.contains(SALES_STORE)){
-    const sales = db.createObjectStore(
-     SALES_STORE,{keyPath:'id',autoIncrement:true}
-    );
+    const sales=db.createObjectStore(SALES_STORE,{keyPath:'id',autoIncrement:true});
     sales.createIndex('date','date');
    }
   };
 
-  request.onsuccess = ()=>resolve(request.result);
-  request.onerror = ()=>reject(request.error);
+  request.onsuccess=()=>resolve(request.result);
+  request.onerror=()=>reject(request.error);
  });
 }
 
 async function getProduct(code){
- const db = await openDB();
-
+ const db=await openDB();
  return new Promise((resolve,reject)=>{
-  const tx = db.transaction(STORE_NAME,'readonly');
-  const req = tx.objectStore(STORE_NAME).get(code);
-
-  req.onsuccess = ()=>resolve(req.result);
-  req.onerror = ()=>reject(req.error);
- });
-}
-
-async function getAllProducts(){
- const db = await openDB();
-
- return new Promise((resolve,reject)=>{
-  const tx = db.transaction(STORE_NAME,'readonly');
-  const req = tx.objectStore(STORE_NAME).getAll();
-
-  req.onsuccess = ()=>resolve(req.result);
-  req.onerror = ()=>reject(req.error);
+  const tx=db.transaction(STORE_NAME,'readonly');
+  const req=tx.objectStore(STORE_NAME).get(code);
+  req.onsuccess=()=>resolve(req.result);
+  req.onerror=()=>reject(req.error);
  });
 }
 
 function clearFields(){
- barcodeInput.value = '';
- nameInput.value = '';
- stockInput.value = '';
- priceInput.value = '';
- qtyInput.value = '';
+ barcodeInput.value='';
+ nameInput.value='';
+ stockInput.value='';
+ priceInput.value='';
+ qtyInput.value='';
 }
 
 async function lookupProduct(){
- const code = barcodeInput.value.trim();
-
+ const code=barcodeInput.value.trim();
  if(!code){
-  nameInput.value = '';
-  stockInput.value = '';
-  priceInput.value = '';
+  nameInput.value='';stockInput.value='';priceInput.value='';
   return;
  }
 
  try{
-  const item = await getProduct(code);
-
+  const item=await getProduct(code);
   if(!item){
-   nameInput.value = '';
-   stockInput.value = '';
-   priceInput.value = '';
+   nameInput.value='';stockInput.value='';priceInput.value='';
    setStatus('Product not found in inventory.');
    return;
   }
-
-  nameInput.value = item.name || '';
-  stockInput.value = item.qty;
-  priceInput.value = peso(item.price);
+  nameInput.value=item.name||'';
+  stockInput.value=item.qty;
+  priceInput.value=peso(item.price);
   setStatus('Product found: '+item.name);
-
  }catch(error){
   setStatus('Database error: '+error.message);
  }
 }
 
 let lookupTimer;
-
 barcodeInput.addEventListener('input',()=>{
  clearTimeout(lookupTimer);
- lookupTimer = setTimeout(lookupProduct,200);
+ lookupTimer=setTimeout(lookupProduct,200);
 });
 
 async function stopScanner(){
  try{
   if(scannerListener){
    await scannerListener.remove();
-   scannerListener = null;
+   scannerListener=null;
   }
  }catch(e){}
-
- try{
-  await BarcodeScanner.stopScan();
- }catch(e){}
-
+ try{await BarcodeScanner.stopScan()}catch(e){}
  document.body.classList.remove('barcode-scanner-active');
 }
 
 document.getElementById('scanButton').addEventListener('click',async()=>{
- const button = document.getElementById('scanButton');
- button.disabled = true;
+ const button=document.getElementById('scanButton');
+ button.disabled=true;
  setStatus('Opening camera...');
 
  try{
-  const permission = await BarcodeScanner.requestPermissions();
-
-  if(permission.camera !== 'granted'){
+  const permission=await BarcodeScanner.requestPermissions();
+  if(permission.camera!=='granted'){
    throw new Error('Camera permission denied.');
   }
 
   document.body.classList.add('barcode-scanner-active');
 
-  scannerListener = await BarcodeScanner.addListener(
+  scannerListener=await BarcodeScanner.addListener(
    'barcodeScanned',
    async result=>{
-    const value = result.barcode.rawValue;
-
+    const value=result.barcode.rawValue;
     await stopScanner();
-
     if(value){
-     barcodeInput.value = value;
+     barcodeInput.value=value;
      await lookupProduct();
      setStatus('Code scanned successfully.');
     }
-
-    button.disabled = false;
+    button.disabled=false;
    }
   );
 
   await BarcodeScanner.startScan({
    formats:[
-    BarcodeFormat.QrCode,
-    BarcodeFormat.Ean13,
-    BarcodeFormat.Ean8,
-    BarcodeFormat.UpcA,
-    BarcodeFormat.UpcE,
-    BarcodeFormat.Code128,
-    BarcodeFormat.Code39,
-    BarcodeFormat.DataMatrix
+    BarcodeFormat.QrCode,BarcodeFormat.Ean13,
+    BarcodeFormat.Ean8,BarcodeFormat.UpcA,
+    BarcodeFormat.UpcE,BarcodeFormat.Code128,
+    BarcodeFormat.Code39,BarcodeFormat.DataMatrix
    ]
   });
 
   setStatus('Camera ready. Point it at a QR code or barcode.');
-
  }catch(error){
   await stopScanner();
-  button.disabled = false;
+  button.disabled=false;
   setStatus('Scanner error: '+error.message);
  }
 });
 
 document.getElementById('addButton').addEventListener('click',async()=>{
- const code = barcodeInput.value.trim();
- const qty = Number(qtyInput.value);
+ const code=barcodeInput.value.trim();
+ const qty=Number(qtyInput.value);
 
- if(!code || !Number.isSafeInteger(qty) || qty <= 0){
+ if(!code||!Number.isSafeInteger(qty)||qty<=0){
   alert('Please enter a valid barcode and quantity.');
   return;
  }
 
  try{
-  const item = await getProduct(code);
-
-  if(!item || !item.name){
+  const item=await getProduct(code);
+  if(!item||!item.name){
    alert('Product not found.');
    return;
   }
 
-  const existing = cart.find(p=>p.barcode === code);
-  const alreadyInCart = existing ? existing.qty : 0;
+  const existing=cart.find(p=>p.barcode===code);
+  const alreadyInCart=existing?existing.qty:0;
 
-  if(alreadyInCart + qty > Number(item.qty)){
+  if(alreadyInCart+qty>Number(item.qty)){
    alert('Not enough stock available.');
    return;
   }
 
   if(existing){
-   existing.qty += qty;
-   existing.total = existing.qty * existing.price;
+   existing.qty+=qty;
+   existing.total=existing.qty*existing.price;
   }else{
    cart.push({
     barcode:code,
     name:item.name,
     qty,
     price:Number(item.price),
-    total:qty * Number(item.price)
+    total:qty*Number(item.price)
    });
   }
 
   clearFields();
   renderCart();
   setStatus('Product added to shopping cart.');
-
  }catch(error){
   alert('Unable to add product: '+error.message);
  }
 });
 
 function renderCart(){
- const tbody = document.querySelector('#cart tbody');
- tbody.innerHTML = '';
+ const tbody=document.querySelector('#cart tbody');
+ tbody.innerHTML='';
+ let grand=0;
 
- let grand = 0;
-
- if(cart.length === 0){
-  tbody.innerHTML =
-   '<tr><td colspan="5" class="empty">Cart is empty.</td></tr>';
+ if(cart.length===0){
+  tbody.innerHTML='<tr><td colspan="5" class="empty">Cart is empty.</td></tr>';
  }
 
  cart.forEach((item,index)=>{
-  grand += item.total;
+  grand+=item.total;
+  const tr=document.createElement('tr');
 
-  const tr = document.createElement('tr');
-
-  const values = [
-   item.name,
-   String(item.qty),
-   peso(item.price),
-   peso(item.total)
-  ];
-
-  values.forEach(value=>{
-   const td = document.createElement('td');
-   td.textContent = value;
+  [item.name,String(item.qty),peso(item.price),peso(item.total)].forEach(value=>{
+   const td=document.createElement('td');
+   td.textContent=value;
    tr.appendChild(td);
   });
 
-  const action = document.createElement('td');
-  const del = document.createElement('button');
-
-  del.className = 'delete-btn';
-  del.textContent = '🗑️';
+  const action=document.createElement('td');
+  const del=document.createElement('button');
+  del.className='delete-btn';
+  del.textContent='🗑️';
   del.addEventListener('click',()=>{
    cart.splice(index,1);
    renderCart();
@@ -555,99 +420,84 @@ function renderCart(){
   tbody.appendChild(tr);
  });
 
- document.getElementById('grand-total').textContent =
-  grand.toFixed(2);
+ document.getElementById('grand-total').textContent=grand.toFixed(2);
 }
 
 async function checkout(){
- const button = document.getElementById('checkoutButton');
+ const button=document.getElementById('checkoutButton');
 
- if(cart.length === 0){
+ if(cart.length===0){
   alert('Shopping cart is empty.');
   return;
  }
 
- button.disabled = true;
- button.textContent = '⏳ PROCESSING...';
+ button.disabled=true;
+ button.textContent='⏳ PROCESSING...';
 
  try{
-  const db = await openDB();
+  const db=await openDB();
+  const saleItems=cart.map(item=>({...item}));
+  const total=saleItems.reduce((sum,item)=>sum+item.total,0);
 
   await new Promise((resolve,reject)=>{
-   const tx = db.transaction(
-    [STORE_NAME,SALES_STORE],'readwrite'
-   );
+   const tx=db.transaction([STORE_NAME,SALES_STORE],'readwrite');
+   const products=tx.objectStore(STORE_NAME);
+   const sales=tx.objectStore(SALES_STORE);
 
-   const products = tx.objectStore(STORE_NAME);
-   const sales = tx.objectStore(SALES_STORE);
+   let failed=false;
 
-   const requests = cart.map(item=>
-    products.get(item.barcode)
-   );
+   for(const item of saleItems){
+    const request=products.get(item.barcode);
 
-   let failed = false;
+    request.onsuccess=()=>{
+     if(failed)return;
 
-   requests.forEach((request,index)=>{
-    request.onsuccess = ()=>{
-     if(failed) return;
-
-     const product = request.result;
-     const sale = cart[index];
-
-     if(!product || Number(product.qty) < sale.qty){
-      failed = true;
+     const product=request.result;
+     if(!product||Number(product.qty)<item.qty){
+      failed=true;
       tx.abort();
       return;
      }
 
-     product.qty = Number(product.qty) - sale.qty;
+     product.qty=Number(product.qty)-item.qty;
      products.put(product);
     };
 
-    request.onerror = ()=>{
-     failed = true;
+    request.onerror=()=>{
+     failed=true;
      tx.abort();
     };
+   }
+
+   // Save the sale inside the same active transaction.
+   sales.add({
+    date:new Date().toISOString(),
+    items:saleItems,
+    total:total
    });
 
-   tx.oncomplete = ()=>{
-    sales.add({
-     date:new Date().toISOString(),
-     items:cart.map(item=>({...item})),
-     total:cart.reduce((sum,item)=>sum+item.total,0)
-    });
-    resolve();
-   };
-
-   tx.onerror = ()=>reject(tx.error);
-   tx.onabort = ()=>reject(
-    new Error('Stock changed or insufficient inventory.')
-   );
+   tx.oncomplete=()=>resolve();
+   tx.onerror=()=>reject(tx.error||new Error('Transaction failed.'));
+   tx.onabort=()=>reject(new Error('Insufficient stock or transaction failed.'));
   });
 
-  const total = cart.reduce((sum,item)=>sum+item.total,0);
-
   alert('Sale completed!\nGrand Total: '+peso(total));
-
-  cart = [];
+  cart=[];
   renderCart();
   clearFields();
   setStatus('Transaction saved locally.');
 
  }catch(error){
   alert('Checkout failed: '+error.message);
-  setStatus('Checkout failed. Inventory was not confirmed.');
+  setStatus('Checkout failed. Please check inventory.');
  }finally{
-  button.disabled = false;
-  button.textContent = '✅ PAID / CHECKOUT';
+  button.disabled=false;
+  button.textContent='✅ PAID / CHECKOUT';
  }
 }
 
-document.getElementById('checkoutButton')
- .addEventListener('click',checkout);
-
+document.getElementById('checkoutButton').addEventListener('click',checkout);
 renderCart();
 </script>
-
 </body>
 </html>

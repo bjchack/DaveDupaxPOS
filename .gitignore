@@ -6,3 +6,19 @@ dist_BACKUP/
 local.properties
 *.log
 .DS_Store
+
+# MR ITECH private signing keys and secrets
+*PRIVATE-KEY*
+*PRIVATE_KEY*
+*.private.json
+*.secret
+.env
+.env.*
+secrets/
+private-keys/
+
+# Local backups and signing test files
+*.backup
+*.backup-*
+index.html.backup*
+MRITECH-PUBLIC-KEY.json

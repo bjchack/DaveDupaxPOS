@@ -16,10 +16,9 @@ body{
 .container{width:100%;max-width:430px}
 .brand{text-align:center;margin-bottom:28px}
 .logo{
- width:75px;height:75px;margin:auto auto 16px;display:grid;
- place-items:center;border-radius:22px;
- background:linear-gradient(135deg,#38bdf8,#2563eb);
- font-size:30px;font-weight:900;box-shadow:0 10px 35px #2563eb55
+ width:90px;height:90px;margin:auto auto 16px;display:block;
+ object-fit:contain;border-radius:20px;background:transparent;
+ box-shadow:0 10px 35px #2563eb33
 }
 h1{font-size:27px;margin:0;letter-spacing:1px}
 .subtitle{color:#94a3b8;font-size:12px;letter-spacing:3px;margin-top:9px}
@@ -55,7 +54,7 @@ input:focus{border-color:#3b82f6}
 <body>
 <div class="container">
  <div class="brand">
-  <div class="logo">MR</div>
+  <img class="logo" src="assets/mritech-logo.png" alt="MR ITECH POS Logo">
   <h1>MR ITECH POS</h1>
   <div class="subtitle">LICENSE ACTIVATION</div>
  </div>
@@ -80,7 +79,10 @@ input:focus{border-color:#3b82f6}
  </div>
 </div>
 
-<script>
+<script type="module">
+import { registerPlugin } from '@capacitor/core';
+const DeviceIdentity = registerPlugin('DeviceIdentity');
+
 const PUBLIC_KEY = {
  kty:"EC",
  crv:"P-256",
@@ -90,24 +92,38 @@ const PUBLIC_KEY = {
  key_ops:["verify"]
 };
 
-function getDeviceID(){
+async function getDeviceID(){
  let id=localStorage.getItem("mritech-device-id");
+ if(id) return id;
+
+ try{
+  const result=await DeviceIdentity.getId();
+  if(result && result.id) id=result.id;
+ }catch(error){
+  console.warn("Native Device ID unavailable; using browser fallback.");
+ }
+
  if(!id){
   const bytes=new Uint8Array(6);
   crypto.getRandomValues(bytes);
   const part=Array.from(bytes,b=>b.toString(16).padStart(2,"0").toUpperCase());
   id="MRPOS-"+part.slice(0,2).join("")+"-"+part.slice(2,4).join("")+"-"+part.slice(4,6).join("");
-  localStorage.setItem("mritech-device-id",id);
  }
+
+ localStorage.setItem("mritech-device-id",id);
  return id;
 }
 
-const deviceID=getDeviceID();
-document.getElementById("deviceId").textContent=deviceID;
+let deviceID="";
+
+async function initializeDeviceID(){
+ deviceID=await getDeviceID();
+ document.getElementById("deviceId").textContent=deviceID;
+}
 
 function copyID(){
  const status=document.getElementById("status");
- const id=getDeviceID();
+ const id=deviceID;
  if(navigator.clipboard && window.isSecureContext){
   navigator.clipboard.writeText(id).then(()=>{
    status.textContent="Device ID copied!";
@@ -126,7 +142,7 @@ function decodeBase64Url(value){
  return Uint8Array.from(binary,c=>c.charCodeAt(0));
 }
 
-async function verifyLicense(token){
+async function verifyLicense(token, deviceId){
  try{
   if(!window.crypto || !crypto.subtle){
    return {valid:false,message:"Secure verification is unavailable in this environment."};
@@ -170,7 +186,7 @@ async function verifyLicense(token){
    return {valid:false,message:"Invalid application license."};
   }
 
-  if(payload.deviceId!==getDeviceID()){
+  if(payload.deviceId!==deviceId){
    return {valid:false,message:"Device ID does not match this license."};
   }
 
@@ -233,7 +249,8 @@ async function activatePOS(){
  status.textContent="Verifying digital signature...";
 
  try{
-  const result=await verifyLicense(token);
+  await initializeDeviceID();
+  const result=await verifyLicense(token,deviceID);
 
   if(!result.valid){
    status.textContent=result.message;
@@ -257,7 +274,8 @@ async function checkSavedLicense(){
  const status=document.getElementById("status");
  status.textContent="Checking saved license...";
 
- const result=await verifyLicense(saved);
+ await initializeDeviceID();
+ const result=await verifyLicense(saved,deviceID);
 
  if(result.valid){
   window.location.replace("menu.html");
@@ -267,7 +285,10 @@ async function checkSavedLicense(){
  }
 }
 
-checkSavedLicense().catch(()=>{
+window.copyID=copyID;
+window.activatePOS=activatePOS;
+
+initializeDeviceID().then(()=>checkSavedLicense()).catch(()=>{
  document.getElementById("status").textContent="Unable to check saved license.";
 });
 </script>

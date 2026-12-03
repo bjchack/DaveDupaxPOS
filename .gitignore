@@ -22,3 +22,9 @@ private-keys/
 *.backup-*
 index.html.backup*
 MRITECH-PUBLIC-KEY.json
+
+# Local backup snapshots - never upload
+backup-*/
+*.before-*
+*.export-backup
+*.scanner-backup

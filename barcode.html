@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MR ITECH Barcode Maker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;padding:20px 12px;color:white;font-family:Arial;background:radial-gradient(circle at top left,#123d70,transparent 40%),linear-gradient(135deg,#020817,#071b36,#031126)}
+.container{max-width:850px;margin:20px auto}
+.header{text-align:center;margin-bottom:25px}
+.logo{width:75px;height:75px;object-fit:contain;margin-bottom:10px}
+.header h1{font-size:24px;letter-spacing:2px}
+.header span{color:#20aaff}
+.header p{color:#8caacb;font-size:12px;margin-top:9px}
+.panel{padding:25px;border-radius:20px;background:rgba(12,31,58,.94);border:1px solid #24527b}
+h2{font-size:19px;margin-bottom:22px}
+label{display:block;color:#b9d7f5;font-size:13px;font-weight:bold;margin-bottom:8px}
+input,select{width:100%;padding:14px;margin-bottom:18px;border-radius:10px;border:1px solid #315b80;color:white;background:#071b36;font-size:14px}
+button{border:0;border-radius:10px;padding:14px;color:white;font-weight:bold;cursor:pointer}
+.generate{width:100%;background:linear-gradient(135deg,#087ee8,#064aab)}
+.result{display:none;margin-top:25px;padding:22px 12px;text-align:center;border-radius:15px;background:white;color:#111}
+.result h3{font-size:18px;color:#071b36;overflow-wrap:anywhere}
+.code-value{font-size:12px;color:#444;margin:10px 0 18px;overflow-wrap:anywhere}
+#barcode{max-width:100%;height:auto}
+#qrcode{display:flex;justify-content:center}
+#qrcode canvas{max-width:100%;height:auto}
+.actions{display:flex;gap:10px;margin-top:20px}
+.actions button{flex:1}
+.download{background:#087ee8}
+.print{background:#087d50}
+.back{display:block;margin-top:18px;padding:14px;text-align:center;text-decoration:none;border-radius:10px;color:#20aaff;border:1px solid #24527b;font-weight:bold;font-size:13px}
+.message{display:none;color:#ff8585;font-size:13px;margin-top:12px;text-align:center}
+@media(max-width:480px){.panel{padding:20px 15px}.actions{flex-direction:column}}
+@media print{body *{visibility:hidden}#result,#result *{visibility:visible}#result{display:block!important;position:absolute;top:0;left:0;width:100%}.actions{display:none}}
+</style>
+</head>
+<body>
+<div class="container">
+<div class="header">
+<img src="assets/mritech.png" class="logo" alt="MR ITECH">
+<h1>MR ITECH <span>BARCODE MAKER</span></h1>
+<p>OFFLINE BARCODE & QR CODE GENERATOR</p>
+</div>
+<div class="panel">
+<h2>🔳 Generate Barcode / QR Code</h2>
+<label>Product Name</label>
+<input id="productName" placeholder="Enter product name">
+<label>Barcode / QR Value</label>
+<input id="codeValue" placeholder="Enter product code or text">
+<label>Code Type</label>
+<select id="codeType">
+<option value="barcode">Barcode - Code 128</option>
+<option value="qr">QR Code</option>
+</select>
+<button class="generate" id="generateButton">GENERATE CODE</button>
+<div class="message" id="message"></div>
+<div class="result" id="result">
+<h3 id="previewName"></h3>
+<div class="code-value" id="previewValue"></div>
+<svg id="barcode"></svg>
+<div id="qrcode"></div>
+<div class="actions">
+<button class="download" id="downloadButton">DOWNLOAD PNG</button>
+<button class="print" id="printButton">PRINT CODE</button>
+</div>
+</div>
+<a href="menu.html" class="back">← BACK TO MENU</a>
+</div>
+</div>
+<script type="module">
+import JsBarcode from 'jsbarcode';
+import QRCode from 'qrcode';
+import {Capacitor} from '@capacitor/core';
+import {Filesystem,Directory} from '@capacitor/filesystem';
+import {Share} from '@capacitor/share';
+
+const $=id=>document.getElementById(id);
+let currentCanvas=null;
+
+$('generateButton').addEventListener('click',async()=>{
+ const name=$('productName').value.trim();
+ const value=$('codeValue').value.trim();
+ const type=$('codeType').value;
+ $('message').style.display='none';
+ $('result').style.display='none';
+ currentCanvas=null;
+
+ if(!name||!value){
+  $('message').textContent='Please enter product name and code value.';
+  $('message').style.display='block';
+  return;
+ }
+
+ $('previewName').textContent=name;
+ $('previewValue').textContent=value;
+ $('barcode').style.display='none';
+ $('qrcode').style.display='none';
+ $('qrcode').innerHTML='';
+
+ try{
+  if(type==='barcode'){
+   JsBarcode($('barcode'),value,{
+    format:'CODE128',lineColor:'#000',width:2,height:90,
+    displayValue:true,fontSize:16,margin:10
+   });
+   $('barcode').style.display='block';
+   const svgText=new XMLSerializer().serializeToString($('barcode'));
+   const url=URL.createObjectURL(new Blob([svgText],{type:'image/svg+xml'}));
+   try{
+    const img=new Image();
+    await new Promise((resolve,reject)=>{
+     img.onload=resolve;img.onerror=reject;img.src=url;
+    });
+    const canvas=document.createElement('canvas');
+    canvas.width=img.width*2;canvas.height=img.height*2;
+    const ctx=canvas.getContext('2d');
+    ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.drawImage(img,0,0,canvas.width,canvas.height);
+    currentCanvas=canvas;
+   }finally{URL.revokeObjectURL(url)}
+  }else{
+   const canvas=document.createElement('canvas');
+   await QRCode.toCanvas(canvas,value,{width:220,margin:2});
+   $('qrcode').appendChild(canvas);
+   $('qrcode').style.display='flex';
+   currentCanvas=canvas;
+  }
+  $('result').style.display='block';
+ }catch(error){
+  console.error(error);
+  $('message').textContent='Unable to generate code. Please check your input.';
+  $('message').style.display='block';
+ }
+});
+
+$('downloadButton').addEventListener('click',async()=>{
+ if(!currentCanvas){alert('Generate a code first.');return}
+ try{
+  const base64=currentCanvas.toDataURL('image/png').split(',')[1];
+  const filename='MR_ITECH_Code_'+Date.now()+'.png';
+  if(Capacitor.isNativePlatform()){
+   const file=await Filesystem.writeFile({
+    path:filename,data:base64,directory:Directory.Cache
+   });
+   await Share.share({
+    title:'MR ITECH Code Image',url:file.uri,
+    dialogTitle:'Save or share PNG'
+   });
+  }else{
+   const link=document.createElement('a');
+   link.href='data:image/png;base64,'+base64;
+   link.download=filename;
+   link.click();
+  }
+ }catch(error){alert('Unable to save PNG: '+error.message)}
+});
+$('printButton').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>

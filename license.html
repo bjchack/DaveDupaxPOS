@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#020817">
+<title>MR ITECH POS - License Information</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+ min-height:100vh;padding:20px;
+ font-family:Arial,sans-serif;color:white;
+ background:
+ radial-gradient(circle at top left,#123d70,transparent 40%),
+ linear-gradient(135deg,#020817,#071b36,#031126);
+ display:grid;place-items:center
+}
+.container{
+ width:100%;max-width:520px;margin:auto;
+ padding:28px;border-radius:22px;
+ background:rgba(12,31,58,.9);
+ border:1px solid #48a6ff55;
+ box-shadow:0 15px 45px #0008
+}
+.logo{
+ width:85px;height:85px;margin:0 auto 15px;
+ display:block;object-fit:contain;border-radius:18px;background:transparent
+}
+h1{text-align:center;font-size:23px;letter-spacing:2px}
+.subtitle{text-align:center;color:#8caacb;font-size:11px;margin:9px 0 25px;letter-spacing:1px}
+.info{
+ padding:16px;margin:12px 0;border-radius:12px;
+ background:#008cff18;border:1px solid #48a6ff35
+}
+.label{font-size:10px;color:#91b5d9;letter-spacing:1px;margin-bottom:8px}
+.value{font-size:15px;font-weight:bold;overflow-wrap:anywhere}
+.device{font-size:17px;letter-spacing:1px}
+button{
+ width:100%;padding:14px;border:0;border-radius:10px;
+ font-weight:bold;font-size:14px;cursor:pointer;margin-top:12px
+}
+.copy{background:linear-gradient(135deg,#078cff,#064aab);color:white}
+.back{background:#ffffff12;color:white;border:1px solid #ffffff30}
+.status{color:#ffd166}
+.good{color:#42e69b}
+.bad{color:#ff7777}
+footer{text-align:center;color:#7894b5;font-size:11px;margin-top:22px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="container">
+ <img class="logo" src="assets/mritech-logo.png" alt="MR ITECH POS Logo">
+ <h1>MR ITECH POS</h1>
+ <div class="subtitle">LICENSE INFORMATION</div>
+
+ <div class="info">
+  <div class="label">DEVICE ID</div>
+  <div class="value device" id="deviceId">Loading...</div>
+ </div>
+ <button class="copy" id="copyButton">COPY DEVICE ID</button>
+
+ <div class="info">
+  <div class="label">LICENSE STATUS</div>
+  <div class="value status" id="licenseStatus">Checking license...</div>
+ </div>
+ <div class="info">
+  <div class="label">LICENSE TYPE</div>
+  <div class="value" id="licenseType">—</div>
+ </div>
+ <div class="info">
+  <div class="label">ISSUED DATE</div>
+  <div class="value" id="issuedDate">—</div>
+ </div>
+ <div class="info">
+  <div class="label">EXPIRATION</div>
+  <div class="value" id="expiryDate">—</div>
+ </div>
+
+ <button class="back" onclick="location.href='menu.html'">BACK TO MAIN MENU</button>
+
+ <footer>© 2026 MR ITECH POS. All Rights Reserved.</footer>
+</div>
+
+<script type="module">
+import { registerPlugin } from '@capacitor/core';
+const DeviceIdentity = registerPlugin('DeviceIdentity');
+
+const PUBLIC_KEY = {
+ kty:"EC",
+ crv:"P-256",
+ x:"xTM9lWDL8OBHzx8HC5S1LgxnyBL2XwJlPhDa4oeLcsQ",
+ y:"lfqrYs_6YtDGMUJcXyjb_C5JlXARO1hWNGLoSF9Ab_w",
+ ext:true,
+ key_ops:["verify"]
+};
+
+async function getDeviceID(){
+ let id=localStorage.getItem("mritech-device-id");
+ if(id) return id;
+
+ try{
+  const result=await DeviceIdentity.getId();
+  if(result && result.id) id=result.id;
+ }catch(error){
+  console.warn("Native Device ID unavailable; using browser fallback.");
+ }
+
+ if(!id){
+  const bytes=new Uint8Array(6);
+  crypto.getRandomValues(bytes);
+  const part=Array.from(bytes,b=>b.toString(16).padStart(2,"0").toUpperCase());
+  id="MRPOS-"+part.slice(0,2).join("")+"-"+part.slice(2,4).join("")+"-"+part.slice(4,6).join("");
+ }
+
+ localStorage.setItem("mritech-device-id",id);
+ return id;
+}
+
+let deviceId="";
+
+async function initializeDeviceID(){
+ deviceId=await getDeviceID();
+ document.getElementById("deviceId").textContent=deviceId;
+}
+
+function decodeBase64Url(value){
+ const normalized=value.replace(/-/g,"+").replace(/_/g,"/");
+ const padded=normalized+"=".repeat((4-normalized.length%4)%4);
+ const binary=atob(padded);
+ return Uint8Array.from(binary,c=>c.charCodeAt(0));
+}
+
+async function verifyLicense(token, deviceId){
+ try{
+  if(!crypto.subtle)return {valid:false,message:"Secure verification unavailable."};
+
+  const parts=token.trim().split(".");
+  if(parts.length!==2 || !parts[0] || !parts[1])
+   return {valid:false,message:"Invalid license format."};
+
+  const signature=decodeBase64Url(parts[1]);
+  if(signature.length!==64)
+   return {valid:false,message:"Invalid signature format."};
+
+  const publicKey=await crypto.subtle.importKey(
+   "jwk",PUBLIC_KEY,{name:"ECDSA",namedCurve:"P-256"},false,["verify"]
+  );
+
+  const signatureOK=await crypto.subtle.verify(
+   {name:"ECDSA",hash:"SHA-256"},
+   publicKey,signature,new TextEncoder().encode(parts[0])
+  );
+
+  if(!signatureOK)return {valid:false,message:"Invalid digital signature."};
+
+  const payload=JSON.parse(
+   new TextDecoder().decode(decodeBase64Url(parts[0]))
+  );
+
+  if(payload.app!=="MR ITECH POS")return {valid:false,message:"Invalid application."};
+  if(payload.deviceId!==deviceId)return {valid:false,message:"Device ID mismatch."};
+
+  const issued=Date.parse(payload.issuedAt);
+  const now=Date.now();
+
+  if(!Number.isFinite(issued)||issued>now+60000)
+   return {valid:false,message:"Invalid issue date."};
+
+  const type=payload.licenseType;
+  if(!["test","trial","6months","lifetime"].includes(type))
+   return {valid:false,message:"Unknown license type."};
+
+  if(type==="test"&&payload.durationHours!==1)
+   return {valid:false,message:"Invalid test license."};
+  if(type==="trial"&&payload.durationHours!==48)
+   return {valid:false,message:"Invalid trial license."};
+  if(type==="6months"&&payload.durationMonths!==6)
+   return {valid:false,message:"Invalid 6-month license."};
+
+  if(type!=="lifetime"){
+   const expiry=Date.parse(payload.expiresAt);
+   if(!Number.isFinite(expiry)||expiry<=issued)
+    return {valid:false,message:"Invalid expiration date."};
+   if(now>=expiry)return {valid:false,message:"License expired."};
+  }else if(payload.expiresAt!==undefined&&payload.expiresAt!==null&&payload.expiresAt!==""){
+   return {valid:false,message:"Invalid lifetime license."};
+  }
+
+  return {valid:true,payload};
+ }catch(error){
+  return {valid:false,message:"Unable to verify license."};
+ }
+}
+
+document.getElementById("copyButton").addEventListener("click",async()=>{
+ try{
+  await navigator.clipboard.writeText(deviceId);
+  document.getElementById("copyButton").textContent="DEVICE ID COPIED!";
+ }catch(error){
+  document.getElementById("copyButton").textContent="PLEASE COPY DEVICE ID MANUALLY";
+ }
+});
+
+function formatDate(value){
+ const date=new Date(value);
+ return Number.isFinite(date.getTime())?date.toLocaleString():"—";
+}
+
+async function loadLicense(){
+ const status=document.getElementById("licenseStatus");
+ const token=localStorage.getItem("mritech-active-license");
+
+ if(!token){
+  status.textContent="NOT ACTIVATED";
+  status.className="value bad";
+  return;
+ }
+
+ status.textContent="VERIFYING...";
+ const result=await verifyLicense(token,deviceId);
+
+ if(!result.valid){
+  localStorage.removeItem("mritech-active-license");
+  status.textContent="NOT ACTIVATED - "+result.message;
+  status.className="value bad";
+  return;
+ }
+
+ const p=result.payload;
+ const names={
+  test:"Test License",
+  trial:"48-Hour Trial",
+  "6months":"6-Month License",
+  lifetime:"Lifetime License"
+ };
+
+ status.textContent="ACTIVATED";
+ status.className="value good";
+ document.getElementById("licenseType").textContent=names[p.licenseType];
+ document.getElementById("issuedDate").textContent=formatDate(p.issuedAt);
+ document.getElementById("expiryDate").textContent=
+  p.licenseType==="lifetime"?"Never (Lifetime)":formatDate(p.expiresAt);
+}
+
+initializeDeviceID().then(()=>loadLicense()).catch(()=>{
+ document.getElementById("licenseStatus").textContent="Unable to load Device ID.";
+});
+</script>
+</body>
+</html>

@@ -26,13 +26,11 @@ body{
 .header{text-align:center;margin-bottom:35px}
 
 .logo{
- width:85px;height:85px;
- display:grid;place-items:center;
+ width:95px;height:95px;
+ display:block;object-fit:contain;
  margin:0 auto 15px;
- border-radius:22px;
- background:linear-gradient(135deg,#078cff,#064aab);
- box-shadow:0 0 25px #008cff66;
- font-size:30px;font-weight:900;
+ border-radius:20px;background:transparent;
+ filter:drop-shadow(0 0 15px #008cff55);
 }
 
 .header h1{
@@ -131,7 +129,7 @@ footer{
 <div class="container">
 
  <div class="header">
-  <div class="logo">MR</div>
+  <img class="logo" src="assets/mritech-logo.png" alt="MR ITECH POS Logo">
   <h1>MR <span>ITECH POS</span></h1>
   <p>OFFLINE POINT OF SALE SYSTEM</p>
  </div>

@@ -106,6 +106,27 @@ tbody tr:last-child td{border-bottom:0}
  box-shadow:0 5px 20px #00b98b30;
 }
 footer{margin-top:25px;text-align:center;font-size:12px;color:#aebbd0;padding:15px}
+
+.scanner-stop-control{
+ display:none;
+ position:fixed;
+ z-index:999999;
+ top:18px;
+ right:18px;
+ padding:14px 20px;
+ border:2px solid white;
+ border-radius:12px;
+ background:#d92345;
+ color:white;
+ font-size:14px;
+ font-weight:bold;
+ box-shadow:0 4px 20px #0009;
+}
+body.barcode-scanner-active .scanner-stop-control{
+ display:block;
+ visibility:visible;
+}
+
 @media(max-width:480px){
  body{padding:12px}.container{margin:12px auto}
  .sales-box{padding:19px 14px;border-radius:17px}
@@ -113,10 +134,17 @@ footer{margin-top:25px;text-align:center;font-size:12px;color:#aebbd0;padding:15
  input{padding:14px;font-size:14px}
  .total strong{font-size:19px}
 }
+
+body.barcode-scanner-active{
+ visibility:hidden;
+ background:transparent;
+}
+
 </style>
 </head>
 
 <body>
+<button id="scannerStopButton" class="scanner-stop-control" type="button">✖ STOP SCANNER</button>
 <div class="container">
  <div class="header">
   <div class="logo">MR</div>
@@ -126,6 +154,37 @@ footer{margin-top:25px;text-align:center;font-size:12px;color:#aebbd0;padding:15
 
  <div class="sales-box">
   <a href="menu.html" class="back-btn">⬅ BACK TO DASHBOARD</a>
+
+  <div class="cart-section" style="margin-bottom:20px">
+   <div class="cart-heading">
+    <h3>🧾 Customize Store Receipt</h3>
+    <span class="cart-label">YOUR STORE SETTINGS</span>
+   </div>
+   <div class="field">
+    <label>STORE NAME</label>
+    <input id="receiptStore" placeholder="Your Store Name">
+   </div>
+   <div class="field">
+    <label>STORE ADDRESS</label>
+    <input id="receiptAddress" placeholder="Your store address">
+   </div>
+   <div class="field">
+    <label>CONTACT NUMBER</label>
+    <input id="receiptContact" placeholder="Your contact number">
+   </div>
+   <div class="field">
+    <label>RECEIPT HEADER</label>
+    <input id="receiptHeader" placeholder="Welcome to our Store!">
+   </div>
+   <div class="field">
+    <label>RECEIPT FOOTER / THANK YOU MESSAGE</label>
+    <input id="receiptFooter" placeholder="THANK YOU FOR SHOPPING!">
+   </div>
+   <p id="receiptSaveStatus" style="color:#35e0ae;font-size:12px">
+    Receipt settings are saved on this device.
+   </p>
+  </div>
+
 
   <div class="section-title">
    <h2>🛒 Sales Terminal</h2>
@@ -185,7 +244,18 @@ footer{margin-top:25px;text-align:center;font-size:12px;color:#aebbd0;padding:15
     <strong>₱<span id="grand-total">0.00</span></strong>
    </div>
 
+   <div style="margin:18px 0">
+    <label for="cashReceived" style="display:block;color:#a9c9e9;font-size:13px;font-weight:bold;margin-bottom:8px">CASH RECEIVED (₱)</label>
+    <input id="cashReceived" type="number" min="0" step="0.01" placeholder="Enter amount (e.g. 1000)">
+    <div id="changePanel" style="display:none;margin-top:12px;padding:16px;border-radius:12px;background:#063b32;border:1px solid #00b98b">
+     <div style="font-size:12px;color:#a9e9d8">CUSTOMER CHANGE</div>
+     <strong id="changeAmount" style="display:block;font-size:27px;color:#35e0ae;margin-top:6px">₱0.00</strong>
+    </div>
+   </div>
    <button class="paid-btn" id="checkoutButton">✅ PAID / CHECKOUT</button>
+
+   <div id="receiptPreview" style="display:none;margin-top:20px;padding:18px;background:#fff;color:#111;border-radius:12px"></div>
+
   </div>
  </div>
 
@@ -214,6 +284,107 @@ const stockInput=document.getElementById('stock');
 const priceInput=document.getElementById('price');
 const qtyInput=document.getElementById('qty');
 const statusBox=document.getElementById('status');
+
+
+const RECEIPT_KEY='mritech-receipt-settings-v1';
+const receiptFields={
+ store:document.getElementById('receiptStore'),
+ address:document.getElementById('receiptAddress'),
+ contact:document.getElementById('receiptContact'),
+ header:document.getElementById('receiptHeader'),
+ footer:document.getElementById('receiptFooter')
+};
+
+function loadReceiptSettings(){
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(RECEIPT_KEY)||'{}')||{};}catch(e){}
+ receiptFields.store.value=saved.store||'';
+ receiptFields.address.value=saved.address||'';
+ receiptFields.contact.value=saved.contact||'';
+ receiptFields.header.value=saved.header||'';
+ receiptFields.footer.value=saved.footer||'THANK YOU FOR SHOPPING!';
+}
+
+function saveReceiptSettings(){
+ const settings={
+  store:receiptFields.store.value.trim(),
+  address:receiptFields.address.value.trim(),
+  contact:receiptFields.contact.value.trim(),
+  header:receiptFields.header.value.trim(),
+  footer:receiptFields.footer.value.trim()
+ };
+ localStorage.setItem(RECEIPT_KEY,JSON.stringify(settings));
+ document.getElementById('receiptSaveStatus').textContent='✓ Settings saved on this device.';
+ return settings;
+}
+
+Object.values(receiptFields).forEach(input=>{
+ input.addEventListener('input',saveReceiptSettings);
+});
+loadReceiptSettings();
+
+function receiptEscape(value){
+ return String(value??'').replace(/[&<>"']/g,ch=>({
+  '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[ch]));
+}
+
+function showReceipt(items,total,received,change){
+ const settings=saveReceiptSettings();
+ const preview=document.getElementById('receiptPreview');
+ const date=new Date().toLocaleString();
+ const rows=items.map(item=>`
+  <tr>
+   <td>${receiptEscape(item.name)}</td>
+   <td style="text-align:center">${Number(item.qty)}</td>
+   <td style="text-align:right">${peso(item.total)}</td>
+  </tr>`).join('');
+
+ preview.style.display='block';
+ preview.innerHTML=`
+  <div id="receiptPaper" style="max-width:380px;margin:auto;font-family:Arial,sans-serif;font-size:13px">
+   <center>
+    <h2 style="margin:5px 0">${receiptEscape(settings.store||'YOUR STORE NAME')}</h2>
+    ${settings.address?`<p>${receiptEscape(settings.address)}</p>`:''}
+    ${settings.contact?`<p>${receiptEscape(settings.contact)}</p>`:''}
+    ${settings.header?`<p>${receiptEscape(settings.header)}</p>`:''}
+    <p>--------------------------------</p>
+    <b>SALES RECEIPT</b>
+    <p>${receiptEscape(date)}</p>
+   </center>
+   <table style="width:100%;border-collapse:collapse">
+    <thead><tr><th align="left">Item</th><th>Qty</th><th align="right">Amount</th></tr></thead>
+    <tbody>${rows}</tbody>
+   </table>
+   <p>--------------------------------</p>
+   <p style="text-align:right">TOTAL: <b>${peso(total)}</b></p>
+   <p style="text-align:right">CASH: ${peso(received)}</p>
+   <p style="text-align:right">CHANGE: ${peso(change)}</p>
+   <center style="margin-top:18px">
+    <b>${receiptEscape(settings.footer||'THANK YOU FOR SHOPPING!')}</b>
+   </center>
+  </div>
+  <button id="printReceiptButton" class="paid-btn" style="width:100%;margin-top:15px">🖨️ PRINT RECEIPT</button>
+ `;
+
+ document.getElementById('printReceiptButton').onclick=()=>{
+  const win=window.open('','_blank','width=420,height=650');
+  if(!win){
+   alert('Please allow pop-ups to print the receipt.');
+   return;
+  }
+  win.document.write(`<!DOCTYPE html><html><head><title>Sales Receipt</title>
+   <style>
+    body{font-family:Arial,sans-serif;padding:12px;color:#111}
+    table{font-size:12px}th,td{padding:5px 2px}
+    @media print{body{padding:0}}
+   </style></head><body>${document.getElementById('receiptPaper').outerHTML}
+   <script>window.onload=()=>window.print();<\/script>
+   </body></html>`);
+  win.document.close();
+ };
+}
+
 
 const peso=n=>'₱'+Number(n||0).toFixed(2);
 function setStatus(message){statusBox.textContent=message}
@@ -297,6 +468,12 @@ async function stopScanner(){
  document.body.classList.remove('barcode-scanner-active');
 }
 
+document.getElementById('scannerStopButton').addEventListener('click',async()=>{
+ await stopScanner();
+ document.getElementById('scanButton').disabled=false;
+ setStatus('Scanner stopped.');
+});
+
 document.getElementById('scanButton').addEventListener('click',async()=>{
  const button=document.getElementById('scanButton');
  button.disabled=true;
@@ -311,9 +488,9 @@ document.getElementById('scanButton').addEventListener('click',async()=>{
   document.body.classList.add('barcode-scanner-active');
 
   scannerListener=await BarcodeScanner.addListener(
-   'barcodeScanned',
+   'barcodesScanned',
    async result=>{
-    const value=result.barcode.rawValue;
+    const value=result.barcodes?.[0]?.rawValue;
     await stopScanner();
     if(value){
      barcodeInput.value=value;
@@ -425,9 +602,31 @@ function renderCart(){
 
 async function checkout(){
  const button=document.getElementById('checkoutButton');
+ const cashInput=document.getElementById('cashReceived');
+ const changePanel=document.getElementById('changePanel');
+ const changeAmount=document.getElementById('changeAmount');
 
  if(cart.length===0){
   alert('Shopping cart is empty.');
+  return;
+ }
+
+ const total=cart.reduce((sum,item)=>sum+Number(item.total||0),0);
+
+ if(button.dataset.confirmed!=='true'){
+  const received=Number(cashInput.value);
+
+  if(cashInput.value.trim()==='' || !Number.isFinite(received) || received<total){
+   alert('Please enter enough cash. Amount due: '+peso(total));
+   cashInput.focus();
+   return;
+  }
+
+  changeAmount.textContent=peso(received-total);
+  changePanel.style.display='block';
+  button.dataset.confirmed='true';
+  button.textContent='✅ DONE';
+  setStatus('Payment amount confirmed. Check the change, then press DONE.');
   return;
  }
 
@@ -437,43 +636,39 @@ async function checkout(){
  try{
   const db=await openDB();
   const saleItems=cart.map(item=>({...item}));
-  const total=saleItems.reduce((sum,item)=>sum+item.total,0);
+  const received=Number(cashInput.value);
 
   await new Promise((resolve,reject)=>{
    const tx=db.transaction([STORE_NAME,SALES_STORE],'readwrite');
    const products=tx.objectStore(STORE_NAME);
    const sales=tx.objectStore(SALES_STORE);
-
    let failed=false;
 
    for(const item of saleItems){
     const request=products.get(item.barcode);
-
     request.onsuccess=()=>{
      if(failed)return;
-
      const product=request.result;
      if(!product||Number(product.qty)<item.qty){
       failed=true;
       tx.abort();
       return;
      }
-
      product.qty=Number(product.qty)-item.qty;
      products.put(product);
     };
-
     request.onerror=()=>{
      failed=true;
      tx.abort();
     };
    }
 
-   // Save the sale inside the same active transaction.
    sales.add({
     date:new Date().toISOString(),
     items:saleItems,
-    total:total
+    total:total,
+    cashReceived:received,
+    change:received-total
    });
 
    tx.oncomplete=()=>resolve();
@@ -481,18 +676,24 @@ async function checkout(){
    tx.onabort=()=>reject(new Error('Insufficient stock or transaction failed.'));
   });
 
-  alert('Sale completed!\nGrand Total: '+peso(total));
+  showReceipt(saleItems,total,received,received-total);
+  alert('Sale completed!\nGrand Total: '+peso(total)+'\nCash: '+peso(received)+'\nChange: '+peso(received-total));
   cart=[];
   renderCart();
   clearFields();
-  setStatus('Transaction saved locally.');
+  cashInput.value='';
+  changePanel.style.display='none';
+  button.dataset.confirmed='false';
+  setStatus('Transaction saved locally. Ready for next customer.');
 
  }catch(error){
   alert('Checkout failed: '+error.message);
   setStatus('Checkout failed. Please check inventory.');
+  button.dataset.confirmed='false';
+  changePanel.style.display='none';
  }finally{
   button.disabled=false;
-  button.textContent='✅ PAID / CHECKOUT';
+  button.textContent=button.dataset.confirmed==='true'?'✅ DONE':'✅ PAID / CHECKOUT';
  }
 }
 

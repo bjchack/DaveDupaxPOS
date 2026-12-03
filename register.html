@@ -89,6 +89,27 @@ footer{
  font-size:12px;color:#aebbd0;padding:15px;
 }
 
+
+.scanner-stop-control{
+ display:none;
+ position:fixed;
+ z-index:999999;
+ top:18px;
+ right:18px;
+ padding:14px 20px;
+ border:2px solid white;
+ border-radius:12px;
+ background:#d92345;
+ color:white;
+ font-size:14px;
+ font-weight:bold;
+ box-shadow:0 4px 20px #0009;
+}
+body.barcode-scanner-active .scanner-stop-control{
+ display:block;
+ visibility:visible;
+}
+
 body.barcode-scanner-active{
  visibility:hidden;
  background:transparent;
@@ -105,6 +126,7 @@ body.barcode-scanner-active{
 </head>
 
 <body>
+<button id="scannerStopButton" class="scanner-stop-control" type="button">✖ STOP SCANNER</button>
 <div class="container">
 
  <div class="header">
@@ -231,11 +253,25 @@ async function saveToDB(product){
 
 }
 
+let activeScannerListener=null;
+const scannerStopButton=document.getElementById('scannerStopButton');
+
+scannerStopButton.addEventListener('click',async()=>{
+ if(activeScannerListener){
+  try{await activeScannerListener.remove()}catch(e){}
+  activeScannerListener=null;
+ }
+ try{await BarcodeScanner.stopScan()}catch(e){}
+ document.body.classList.remove('barcode-scanner-active');
+ scanButton.disabled=false;
+ setStatus('Scanner stopped.');
+});
+
 scanButton.addEventListener('click',async()=>{
  scanButton.disabled = true;
  setStatus('Opening camera...');
 
- let listener;
+ activeScannerListener=null;
 
  try{
   const permission = await BarcodeScanner.requestPermissions();
@@ -246,12 +282,12 @@ scanButton.addEventListener('click',async()=>{
 
   document.body.classList.add('barcode-scanner-active');
 
-  listener = await BarcodeScanner.addListener(
-   'barcodeScanned',
+  activeScannerListener = await BarcodeScanner.addListener(
+   'barcodesScanned',
    async result=>{
-    const value = result.barcode.rawValue;
+    const value = result.barcodes?.[0]?.rawValue;
 
-    await listener.remove();
+    if(activeScannerListener){await activeScannerListener.remove();activeScannerListener=null;}
     await BarcodeScanner.stopScan();
 
     document.body.classList.remove('barcode-scanner-active');
@@ -283,8 +319,9 @@ scanButton.addEventListener('click',async()=>{
  }catch(error){
   document.body.classList.remove('barcode-scanner-active');
 
-  if(listener){
-   try{await listener.remove()}catch(e){}
+  if(activeScannerListener){
+   try{await activeScannerListener.remove()}catch(e){}
+   activeScannerListener=null;
   }
 
   try{await BarcodeScanner.stopScan()}catch(e){}

@@ -11,7 +11,9 @@ export default defineConfig({
         register: resolve(__dirname, 'register.html'),
         sales: resolve(__dirname, 'sales.html'),
         inventory: resolve(__dirname, 'inventory.html'),
-        about: resolve(__dirname, 'about.html')
+        about: resolve(__dirname, 'about.html'),
+        barcode: resolve(__dirname, 'barcode.html'),
+        license: resolve(__dirname, 'license.html')
       }
     }
   }

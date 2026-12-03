@@ -259,7 +259,11 @@ footer{
 
 </div>
 
-<script>
+<script type="module">
+import { Capacitor } from '@capacitor/core';
+import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
+import { Share } from '@capacitor/share';
+
 const DB_NAME = 'ddpos-v1';
 const STORE_NAME = 'products';
 const SALES_STORE = 'sales';
@@ -528,7 +532,7 @@ function csvCell(value){
  return '"'+String(value ?? '').replaceAll('"','""')+'"';
 }
 
-function exportCSV(){
+async function exportCSV(){
  if(!inventory.length){
   alert('No inventory products available to export.');
   return;
@@ -558,25 +562,48 @@ function exportCSV(){
  const csv = '\uFEFF' +
   rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
 
- const blob = new Blob([csv],{
-  type:'text/csv;charset=utf-8;'
- });
-
- const url = URL.createObjectURL(blob);
- const link = document.createElement('a');
-
- link.href = url;
- link.download =
-  'MR_ITECH_Inventory_'+
+ const filename =
+  'MR_ITECH_Inventory_' +
   new Date().toISOString().slice(0,10)+'.csv';
 
- document.body.appendChild(link);
- link.click();
- link.remove();
+ try{
+  if(Capacitor.isNativePlatform()){
+   const file = await Filesystem.writeFile({
+    path:filename,
+    data:csv,
+    directory:Directory.Cache,
+    encoding:Encoding.UTF8
+   });
 
- URL.revokeObjectURL(url);
+   await Share.share({
+    title:'MR ITECH Inventory Export',
+    text:'Inventory CSV file',
+    url:file.uri,
+    dialogTitle:'Save or share inventory CSV'
+   });
 
- setStatus('Inventory CSV export created.');
+   setStatus('CSV created. Choose a destination in the Android share menu.');
+  }else{
+   const blob = new Blob([csv],{
+    type:'text/csv;charset=utf-8;'
+   });
+
+   const url = URL.createObjectURL(blob);
+   const link = document.createElement('a');
+   link.href = url;
+   link.download = filename;
+   document.body.appendChild(link);
+   link.click();
+   link.remove();
+
+   setTimeout(()=>URL.revokeObjectURL(url),2000);
+   setStatus('Inventory CSV export created.');
+  }
+ }catch(error){
+  console.error(error);
+  setStatus('CSV export failed: '+error.message);
+  alert('CSV export failed: '+error.message);
+ }
 }
 
 document.getElementById('search')

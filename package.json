@@ -17,6 +17,7 @@
     "@capacitor/core": "^7.4.3",
     "@capacitor/filesystem": "^7.1.9",
     "@capacitor/share": "^7.0.4",
+    "exceljs": "^4.4.0",
     "jsbarcode": "^3.12.3",
     "qrcode": "^1.5.4"
   },

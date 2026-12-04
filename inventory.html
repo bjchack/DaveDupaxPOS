@@ -91,6 +91,8 @@ body{
  color:white;font-weight:bold;cursor:pointer;
 }
 .export-btn{background:#087b50;border:1px solid #109966}
+.excel-btn{background:#7137a8;border:1px solid #9258c7}
+.import-btn{background:#9a5b12;border:1px solid #c17a25}
 .refresh-btn{background:#0759a5;border:1px solid #168bff}
 
 .table-wrapper{
@@ -207,9 +209,10 @@ footer{
     ↻ REFRESH
    </button>
 
-   <button class="export-btn" id="exportButton">
-    ↓ EXPORT CSV
-   </button>
+   <button class="export-btn" id="exportButton">↓ EXPORT CSV</button>
+   <button class="excel-btn export-btn" id="excelButton">↓ EXPORT EXCEL</button>
+   <button class="import-btn export-btn" id="importButton">↑ IMPORT CSV</button>
+   <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden>
   </div>
 
   <div class="table-wrapper">
@@ -263,6 +266,7 @@ footer{
 import { Capacitor } from '@capacitor/core';
 import { Filesystem, Directory, Encoding } from '@capacitor/filesystem';
 import { Share } from '@capacitor/share';
+import ExcelJS from 'exceljs';
 
 const DB_NAME = 'ddpos-v1';
 const STORE_NAME = 'products';
@@ -539,15 +543,15 @@ async function exportCSV(){
  }
 
  const rows = [
+  ['INVENTORY','Inventory Date',new Date().toLocaleDateString('en-PH')],
   ['Barcode','Product','Quantity','Price','Stock Value']
  ];
 
  inventory.forEach(item=>{
+  const code=String(item.barcode ?? '');
   rows.push([
-   item.barcode,
-   item.name,
-   item.qty,
-   item.price,
+   '="'+code.replaceAll('"','""')+'"',
+   item.name,item.qty,item.price,
    Number(item.qty || 0) * Number(item.price || 0)
   ]);
  });
@@ -606,6 +610,209 @@ async function exportCSV(){
  }
 }
 
+
+function expandBarcode(value){
+ let t=String(value ?? '').trim();
+ if(/^="[\s\S]*"$/.test(t)) t=t.slice(2,-1).replaceAll('""','"');
+ if(t.startsWith("'")) t=t.slice(1);
+ const m=t.match(/^([+-]?)(\d*)(?:\.(\d*))?[eE]([+-]?\d+)$/);
+ if(!m) return t;
+ const whole=m[2] || '0', fraction=m[3] || '';
+ const exp=Number(m[4]);
+ if(!Number.isSafeInteger(exp) || Math.abs(exp)>30) return t;
+ const digits=whole+fraction, point=whole.length+exp;
+ let out=point<=0 ? '0'.repeat(-point)+digits :
+         point>=digits.length ? digits+'0'.repeat(point-digits.length) :
+         digits.slice(0,point)+'.'+digits.slice(point);
+ if(out.includes('.')){
+  const parts=out.split('.');
+  if(/[1-9]/.test(parts[1])) return t;
+  out=parts[0];
+ }
+ return out.replace(/^0+(?=\d)/,'');
+}
+
+function parseCSV(text){
+ const rows=[]; let row=[],field='',quoted=false;
+ for(let i=0;i<text.length;i++){
+  const c=text[i];
+  if(quoted){
+   if(c==='"' && text[i+1]==='"'){field+='"';i++;}
+   else if(c==='"') quoted=false;
+   else field+=c;
+  }else if(c==='"') quoted=true;
+  else if(c===','){row.push(field);field='';}
+  else if(c==='\n'){row.push(field);rows.push(row);row=[];field='';}
+  else if(c!=='\r') field+=c;
+ }
+ if(field.length || row.length){row.push(field);rows.push(row);}
+ return rows;
+}
+
+function headerKey(v){
+ return String(v ?? '').replace(/^\uFEFF/,'').trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+}
+
+async function importCSVFile(file){
+ const rows=parseCSV(await file.text());
+ let header=-1, col={};
+
+ for(let i=0;i<rows.length;i++){
+  const h=rows[i].map(headerKey);
+  const b=h.findIndex(x=>['barcode','barcodes'].includes(x));
+  const n=h.findIndex(x=>['product','productname','name','item'].includes(x));
+  const q=h.findIndex(x=>['quantity','qty','stock'].includes(x));
+  const p=h.findIndex(x=>['price','unitprice','sellingprice'].includes(x));
+  if(b>=0 && n>=0 && q>=0 && p>=0){
+   header=i;col={b,n,q,p};break;
+  }
+ }
+ if(header<0) throw new Error('Required headings: Barcode, Product, Quantity, Price.');
+
+ const products=[];
+ for(let i=header+1;i<rows.length;i++){
+  const r=rows[i];
+  const rowText=r.join(' ').toLowerCase();
+  if(rowText.includes('total inventory value')) continue;
+  const barcode=expandBarcode(r[col.b]);
+  const name=String(r[col.n] ?? '').trim();
+  const qtyText=String(r[col.q] ?? '').replace(/,/g,'').trim();
+  const priceText=String(r[col.p] ?? '').replace(/[₱$,]/g,'').trim();
+  if(!barcode && !name && !qtyText && !priceText) continue;
+  const qty=Number(qtyText),price=Number(priceText);
+  if(!barcode || !name || !Number.isFinite(qty) || qty<0 ||
+     !Number.isFinite(price) || price<0){
+   throw new Error('Invalid data at CSV row '+(i+1)+'.');
+  }
+  products.push({barcode,name,qty,price});
+ }
+ if(!products.length) throw new Error('No valid products found.');
+
+ const db=await openDB();
+ await new Promise((resolve,reject)=>{
+  const tx=db.transaction(STORE_NAME,'readwrite');
+  const store=tx.objectStore(STORE_NAME);
+  products.forEach(product=>{
+   const req=store.get(product.barcode);
+   req.onsuccess=()=>store.put({...req.result,...product});
+   req.onerror=()=>tx.abort();
+  });
+  tx.oncomplete=resolve;
+  tx.onerror=()=>reject(tx.error);
+  tx.onabort=()=>reject(tx.error || new Error('Import was cancelled.'));
+ });
+ return products.length;
+}
+
+async function handleCSVImport(event){
+ const input=event.target,file=input.files?.[0];
+ if(!file) return;
+ if(!confirm('Import CSV? Matching barcodes will be updated. Other products will remain.')){
+  input.value='';return;
+ }
+ try{
+  setStatus('Importing CSV...');
+  const count=await importCSVFile(file);
+  await loadInventory();
+  setStatus(count+' products imported or updated. Existing unmatched products were kept.');
+  alert(count+' products imported or updated.');
+ }catch(error){
+  setStatus('CSV import failed: '+error.message);
+  alert('CSV import failed: '+error.message);
+ }finally{input.value='';}
+}
+
+function localDateStamp(){
+ const d=new Date();
+ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+
+function toBase64(buffer){
+ const bytes=new Uint8Array(buffer);let binary='';
+ for(let i=0;i<bytes.length;i+=32768)
+  binary+=String.fromCharCode(...bytes.subarray(i,i+32768));
+ return btoa(binary);
+}
+
+async function exportExcel(){
+ if(!inventory.length){alert('No inventory products to export.');return;}
+ try{
+  setStatus('Creating Excel file...');
+  const wb=new ExcelJS.Workbook();
+  wb.creator='MR ITECH POS';
+  const ws=wb.addWorksheet('Inventory');
+  ws.columns=[
+   {width:22},{width:30},{width:14},{width:16},{width:19}
+  ];
+  ws.mergeCells('A1:E1');
+  const title=ws.getCell('A1');
+  title.value='INVENTORY  |  '+new Date().toLocaleDateString('en-PH');
+  title.font={bold:true,size:16,color:{argb:'FFFFFFFF'}};
+  title.alignment={horizontal:'center',vertical:'middle'};
+  title.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FF7137A8'}};
+  ws.getRow(1).height=32;
+
+  const headings=['Barcode','Product','Quantity','Price','Stock Value'];
+  const hr=ws.addRow(headings);
+  hr.eachCell(c=>{
+   c.font={bold:true,color:{argb:'FF222222'}};
+   c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};
+  });
+
+  let total=0;
+  inventory.forEach(item=>{
+   const qty=Number(item.qty||0),price=Number(item.price||0);
+   const value=qty*price;total+=value;
+   const row=ws.addRow([
+    String(item.barcode ?? ''),String(item.name ?? ''),qty,price,value
+   ]);
+   row.getCell(1).numFmt='@';
+   row.getCell(4).numFmt='#,##0.00';
+   row.getCell(5).numFmt='#,##0.00';
+   row.eachCell(c=>{
+    c.font={color:{argb:'FF222222'}};
+    c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};
+   });
+  });
+
+  const tr=ws.addRow(['','','','TOTAL INVENTORY VALUE',total]);
+  tr.getCell(5).numFmt='#,##0.00';
+  tr.eachCell(c=>{
+   c.font={bold:true,color:{argb:'FF222222'}};
+   c.fill={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFFFFF'}};
+  });
+
+  ws.views=[{state:'frozen',ySplit:2}];
+  const buffer=await wb.xlsx.writeBuffer();
+  const filename='MR_ITECH_Inventory_'+localDateStamp()+'.xlsx';
+
+  if(Capacitor.isNativePlatform()){
+   const file=await Filesystem.writeFile({
+    path:filename,data:toBase64(buffer),directory:Directory.Cache
+   });
+   await Share.share({
+    title:'MR ITECH Inventory Excel',
+    text:'Inventory Excel backup',
+    url:file.uri,
+    dialogTitle:'Save or share Excel'
+   });
+  }else{
+   const blob=new Blob([buffer],{
+    type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+   });
+   const url=URL.createObjectURL(blob);
+   const a=document.createElement('a');
+   a.href=url;a.download=filename;a.click();
+   setTimeout(()=>URL.revokeObjectURL(url),3000);
+  }
+  setStatus('Excel export created successfully.');
+ }catch(error){
+  console.error(error);
+  setStatus('Excel export failed: '+error.message);
+  alert('Excel export failed: '+error.message);
+ }
+}
+
 document.getElementById('search')
  .addEventListener('input',filterInventory);
 
@@ -614,6 +821,15 @@ document.getElementById('refreshButton')
 
 document.getElementById('exportButton')
  .addEventListener('click',exportCSV);
+
+document.getElementById('excelButton')
+ .addEventListener('click',exportExcel);
+
+document.getElementById('importButton')
+ .addEventListener('click',()=>document.getElementById('csvFileInput').click());
+
+document.getElementById('csvFileInput')
+ .addEventListener('change',handleCSVImport);
 
 loadInventory();
 </script>

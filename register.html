@@ -194,6 +194,7 @@ import {
 
 const DB_NAME = 'ddpos-v1';
 const STORE_NAME = 'products';
+const SALES_STORE = 'sales';
 
 const barcodeInput = document.getElementById('barcode');
 const productInput = document.getElementById('product');
@@ -209,7 +210,7 @@ function setStatus(message){
 
 function openDB(){
  return new Promise((resolve,reject)=>{
-  const request = indexedDB.open(DB_NAME,2);
+  const request = indexedDB.open(DB_NAME,3);
 
   request.onupgradeneeded = ()=>{
    const database = request.result;
@@ -219,6 +220,13 @@ function openDB(){
      STORE_NAME,{keyPath:'barcode'}
     );
     store.createIndex('name','name');
+   }
+
+   if(!database.objectStoreNames.contains(SALES_STORE)){
+    const sales = database.createObjectStore(
+     SALES_STORE,{keyPath:'id',autoIncrement:true}
+    );
+    sales.createIndex('date','date');
    }
   };
 

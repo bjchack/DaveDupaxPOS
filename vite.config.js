@@ -3,7 +3,16 @@ import { resolve } from 'path';
 
 export default defineConfig({
   base: './',
+
   build: {
+    outDir: 'dist',
+    emptyOutDir: true,
+
+    // Production source protection
+    minify: 'esbuild',
+    sourcemap: false,
+    cssMinify: true,
+
     rollupOptions: {
       input: {
         index: resolve(__dirname, 'index.html'),
